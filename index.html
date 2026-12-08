@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s216 -->
+<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s220 -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -22493,6 +22493,8 @@ button,input,select,a,p,h1,h2,h3,span,div:not(.anim-paused){
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
         <a href="#" style="font-size:11px;color:var(--g4);text-decoration:none;transition:color .15s" onmouseover="this.style.color='#D90F23'" onmouseout="this.style.color='var(--g4)'" onclick="event.preventDefault();showFooterPage('privacidad')">Política de privacidad</a>
         <span style="color:var(--g5)">·</span>
+        <a href="#" style="font-size:11px;color:var(--g4);text-decoration:none;transition:color .15s" onmouseover="this.style.color='#D90F23'" onmouseout="this.style.color='var(--g4)'" onclick="event.preventDefault();SSTT_PRIV.abrir()">Mis datos</a>
+        <span style="color:var(--g5)">·</span>
         <a href="#" style="font-size:11px;color:var(--g4);text-decoration:none;transition:color .15s" onmouseover="this.style.color='#D90F23'" onmouseout="this.style.color='var(--g4)'" onclick="event.preventDefault();showFooterPage('terminos')">Términos de uso</a>
       </div>
     </div>
@@ -30739,7 +30741,7 @@ function _pmBuildModal(id) {
 
   // Description auto-generated
   const catLabel = CATS[p.cat]||'Producto';
-  const descHTML = (p.cat==='licencias' ? ssttLicHTML(p.codigo) : '') + `
+  const descHTML = (window.SSTT_STOCK ? SSTT_STOCK.noticeHTML(p) : '') + (p.cat==='licencias' ? ssttLicHTML(p.codigo) : '') + `
     <div class="pm-aidesc" id="pmAIDesc" data-codigo="${p.codigo}"${p.cat==='licencias'&&window.SSTT_LIC_INFO[p.codigo]?' style="display:none"':''}><!-- s172 Paso 1: descripción IA (SSTT_DATA + ficha técnica) -->
       <div class="pm-aidesc-head">${_ico('sparkle')}<span>Descripción inteligente SSTT</span><span class="pm-aidesc-tag">IA</span></div>
       <div class="pm-aidesc-body" id="pmAIDescBody"><div class="pm-aidesc-quiet">Abre esta pestaña para generar una descripción del producto.</div></div>
@@ -32662,7 +32664,7 @@ var SSTT_FOOTER_PAGES = {
       _fpRow(_fpIco('user'),'Boleta para personas','Si compras como persona natural, emitimos boleta electrónica.') +
       _fpRow(_fpIco('mail'),'Recepción del DTE','Recibes el documento tributario electrónico por correo al confirmarse el pago.') +
       _fpNote('¿Datos de facturación a corregir? Escríbenos a <a href="mailto:ventas@sstt.cl" style="color:#D90F23;font-weight:700">ventas@sstt.cl</a> con tu N° de orden.') },
-  privacidad: { icon:_fpIco('shield-lock'), titulo:'Política de privacidad', sub:'Conforme a la Ley 21.719 de protección de datos personales', /* s167 */
+  privacidad: { icon:_fpIco('shield-lock'), titulo:'Política de privacidad', sub:'Ley 19.628 vigente; preparada para la Ley 21.719 (rige desde el 15 de octubre de 2027)', /* s167 */
     body:
       _fpRow(_fpIco('shield-lock'),'Responsable del tratamiento','SSTT SpA, distribuidor oficial Dahua Technology en Chile. Showroom: General José Artigas 3028, Ñuñoa, Santiago. Contacto: ventas@sstt.cl.') +
       _fpRow(_fpIco('target'),'Finalidades y base de licitud','Usamos tus datos para procesar pedidos, emitir documentos tributarios (SII), despachar productos y darte soporte — base: ejecución del contrato y obligación legal tributaria. La analítica y las comunicaciones comerciales se tratan solo con tu consentimiento. No vendemos tus datos a terceros.') +
@@ -32670,8 +32672,16 @@ var SSTT_FOOTER_PAGES = {
       _fpRow(_fpIco('robot'),'Tratamiento automatizado e IA','El sitio ofrece asistentes de IA (asesor, auditor de proyecto, comparador) que procesan tus consultas de forma automatizada para entregarte recomendaciones. Tienes derecho a oponerte y a solicitar intervención humana escribiéndonos.') +
       _fpRow(_fpIco('cookie'),'Cookies','Usamos cookies necesarias y, solo con tu consentimiento, analíticas y de marketing. Puedes ajustar tus preferencias cuando quieras.') +
       _fpRow(_fpIco('hand'),'Tus derechos','Puedes ejercer acceso, rectificación, supresión, portabilidad y oposición sobre tus datos, e impugnar decisiones automatizadas, escribiéndonos.') +
-      _fpRow(_fpIco('lock'),'Conservación y seguridad','Conservamos tus datos mientras dure la relación comercial y por los plazos que exige la ley tributaria. Aplicamos medidas de seguridad (conexión cifrada HTTPS y acceso restringido) para protegerlos.') +
+      _fpRow(_fpIco('lock'),'Conservación y seguridad','Los documentos tributarios se conservan por el plazo que exige la ley y quedan bloqueados (sin uso comercial). Tu historial de compras para mejorar tu experiencia solo se guarda si tú lo autorizas, y te avisamos antes de que venza para que elijas guardarlo, conservar solo lo exigido por ley o borrarlo. Si no respondes, lo reducimos al mínimo legal. Administra todo en <a href="#" onclick="event.preventDefault();document.getElementById(\'footerPageModal\').remove();SSTT_PRIV.abrir()" style="color:#D90F23;font-weight:700">Mis datos</a>. Aplicamos medidas de seguridad (conexión cifrada HTTPS y acceso restringido) para protegerlos.') +
       _fpNote('Solicitudes de privacidad y ejercicio de derechos: <a href="mailto:ventas@sstt.cl" style="color:#D90F23;font-weight:700">ventas@sstt.cl</a>. Ajusta tus <a href="#" onclick="event.preventDefault();document.getElementById(\'footerPageModal\').remove();cookieConsentReopen()" style="color:#D90F23;font-weight:700">preferencias de cookies</a> cuando quieras. Última actualización: Junio 2026.') },
+  almacenamiento: { icon:_fpIco('coins'), titulo:'Venta de almacenamiento', sub:'Disponibilidad de discos duros · vigente mientras dure la escasez',
+    body:
+      _fpRow(_fpIco('globe'),'Qué está pasando','A nivel mundial, la demanda de los centros de datos de inteligencia artificial ha copado la producción de discos duros. Western Digital y Seagate han informado que su capacidad de 2026 está comprometida con grandes clientes, con acuerdos que se extienden a 2027 y 2028, y los precios han subido con fuerza. Para la videovigilancia esto significa menos stock, plazos impredecibles y precios más altos, en Chile y en el resto del mundo.') +
+      _fpRow(_fpIco('clipboard'),'Cómo asignamos el stock','Mientras dure la escasez, los discos duros se venden junto a un grabador (NVR o XVR), un disco por equipo y con una capacidad máxima según sus canales: 4 canales hasta 1 TB, 8 canales hasta 2 TB, 16 canales hasta 4 TB, 32 canales hasta 8 TB, y así en adelante. Los kits que ya incluyen disco no admiten otro. Las microSD no tienen restricción por ahora, sujeto a stock.') +
+      _fpRow(_fpIco('hand'),'Por qué lo hacemos','No es para complicarte la compra. Si el stock se va en unas pocas compras grandes, el resto de los instaladores se queda con grabadores que no puede entregar. Con esta regla todos los instaladores pueden cerrar sus proyectos con un disco, y el stock dura hasta que el mercado se normalice.') +
+      _fpRow(_fpIco('tools'),'Si necesitas más días de grabación','Escríbenos y dimensionamos juntos: ajuste de calidad y bitrate, compresión H.265+, grabación por detección de movimiento o por eventos, y microSD en las cámaras que la soportan como respaldo.') +
+      _fpRow(_fpIco('tools'),'Reposición por falla o garantía','Si un disco falló y necesitas reemplazarlo, no aplica esta regla: escríbenos con el modelo del grabador y lo atendemos aparte.') +
+      _fpNote('Estas condiciones aplican a las compras en la tienda en línea y las revisaremos cuando el mercado se normalice; este aviso se actualizará. Consultas: <a href="mailto:ventas@sstt.cl" style="color:#D90F23;font-weight:700">ventas@sstt.cl</a> · <a href="https://www.theregister.com/2026/02/20/ai_blamed_again_as_hard_drives_sell_out/" target="_blank" rel="noopener noreferrer" style="color:#D90F23;font-weight:700">Contexto del mercado mundial ↗</a>') },
   terminos: { icon:_fpIco('clipboard'), titulo:'Términos de uso', sub:'Condiciones de uso de SSTT Tienda',
     body:
       _fpRow(_fpIco('clipboard'),'Uso del sitio','Al usar SSTT Tienda aceptas estos términos. El sitio está destinado a la compra de productos de seguridad electrónica.') +
@@ -38390,6 +38400,339 @@ window.cotIntClearLogo=function(){ SSTT_COT.clearLogo(); };
     }catch(x){}
     return oe.apply(this,arguments);
   };
+})();
+
+
+// ══ s218 · MIS DATOS: consentimientos, plazos de conservación y avisos de vencimiento ═══════════
+// Diseñado para Ley 19.628 (vigente) y Ley 21.719 (rige 15-oct-2027). Plazos = PLACEHOLDERS a validar con abogado/contador.
+// Principios: opt-in sin casillas marcadas; silencio ≠ consentimiento; datos fiscales bloqueados (sin uso comercial); borrar/descargar siempre disponible.
+(function(){
+  var KEY='sstt_priv_v1', VER='p1-2026-12';
+  var MES=30*24*3600*1000;
+  var PLAZOS={ fiscal_anios:6, historial_meses:24, aviso_dias:30 };   // ← a validar
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function rd(k,d){ try{ var v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch(e){ return d; } }
+  function wr(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function st(){ var o=rd(KEY,null); if(!o||typeof o!=='object') o={v:1,consents:{},log:[]}; if(!o.consents) o.consents={}; if(!Array.isArray(o.log)) o.log=[]; return o; }
+  function save(o){ o.log=o.log.slice(-100); wr(KEY,o); }
+  function log(o,accion,detalle){ o.log.push({ts:Date.now(),accion:accion,detalle:detalle||'',version:VER}); }
+  function toast(t){ try{ showToast(t); }catch(e){} }
+  function fmtF(ts){ return new Date(ts).toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'}); }
+
+  // ── Inventario de datos por categoría ─────────────────────────────
+  var CATS=[
+    {id:'cuenta',  nom:'Mi cuenta',                 base:'Contrato (necesario para tu cuenta)',            plazo:'Mientras mantengas la cuenta', match:/^sstt_user$/},
+    {id:'pedidos', nom:'Pedidos y cotizaciones',    base:'Contrato y obligación legal tributaria',         plazo:'Documentos tributarios: '+PLAZOS.fiscal_anios+' años, bloqueados. Detalle de compras: '+PLAZOS.historial_meses+' meses (o más si lo autorizas)', match:/^sstt_(pedidos|ordenes.*|cotizaciones|cotiz_.*|pagos_.*|credito_.*|tickets_.*|track_.*)$/},
+    {id:'facturacion', nom:'Facturación y e-RUT',   base:'Contrato y obligación legal tributaria',         plazo:'Mientras el e-RUT esté vigente (1 año)', match:/^sstt_(erut_.*|facturacion.*|cot_erut|cot_integrador)$/},
+    {id:'despacho',nom:'Direcciones de despacho',   base:'Contrato',                                       plazo:'Hasta que las borres', match:/^sstt_direcciones.*$/},
+    {id:'exper',   nom:'Experiencia (favoritos, proyectos, carro)', base:'Tu consentimiento (historial)',  plazo:'Hasta que lo borres o revoques', match:/^sstt_(favs_.*|planner_.*|cart.*|abandoned_cart|margen_proyecto|marca_propia|puntos_canje|cupon.*|giftcards.*|mkt_interest|client_stats)$/}
+  ];
+  function inventario(){
+    var out=CATS.map(function(c){ return {id:c.id,nom:c.nom,base:c.base,plazo:c.plazo,keys:[],items:0}; });
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i); if(!k||k.indexOf('sstt_')!==0) continue;
+      for(var j=0;j<CATS.length;j++){ if(CATS[j].match.test(k)){ out[j].keys.push(k);
+        var v=rd(k,null); out[j].items+=Array.isArray(v)?v.length:(v&&typeof v==='object'?1:(v!=null?1:0)); break; } }
+    }
+    return out;
+  }
+
+  // ── Pedidos y plazos ─────────────────────────────────────────────
+  function ordenTs(p){
+    if(p.ts) return Number(p.ts); if(p.despacho_ts) return Number(p.despacho_ts);
+    var m=String(p.fecha||'').match(/(\d{1,2})[-\/](\d{1,2})[-\/](\d{4})/); if(m) return new Date(+m[3],+m[2]-1,+m[1]).getTime();
+    return Date.now();
+  }
+  function pedidos(){ var P=rd('sstt_pedidos',[]); return Array.isArray(P)?P:[]; }
+  function reales(){ return pedidos().filter(function(p){ return !p.demo && !p.minimizado; }); }
+  function consent(id){ var c=st().consents[id]; return !!(c&&c.on); }
+  function vence(p){
+    var h=st().consents.historial;
+    if(h&&h.on) return Number(h.ts)+PLAZOS.historial_meses*MES;
+    return ordenTs(p)+PLAZOS.historial_meses*MES;
+  }
+  function proximo(){            // primer vencimiento entre pedidos reales
+    var r=reales(); if(!r.length) return null;
+    var m=Math.min.apply(null,r.map(vence)); return m;
+  }
+  function minimizarPedido(p){ return {num:p.num,fecha:p.fecha,ts:ordenTs(p),total:p.total,rut:p.rut||'',estado:p.estado||'',minimizado:true}; }
+  function minimizar(solo_vencidos){
+    var o=st(), now=Date.now(), n=0, P=pedidos().map(function(p){
+      if(p.demo||p.minimizado) return p;
+      if(solo_vencidos && vence(p)>now) return p;
+      n++; return minimizarPedido(p);
+    });
+    if(n){ wr('sstt_pedidos',P); log(o,'minimizar_pedidos',n+' pedido(s) reducidos a datos tributarios mínimos'); save(o); }
+    return n;
+  }
+
+  // ── Consentimientos ──────────────────────────────────────────────
+  var CONS=[
+    {id:'historial',nom:'Guardar mi historial de compras',desc:'Para mostrarte recompras, recomendaciones y tus tarifas más rápido. Lo volvemos a preguntar cada '+PLAZOS.historial_meses+' meses.'},
+    {id:'mkt_email',nom:'Novedades y ofertas por correo',desc:'Lanzamientos y promociones. Puedes darte de baja cuando quieras.'},
+    {id:'mkt_wa',nom:'Novedades y ofertas por WhatsApp',desc:'Mensajes comerciales a tu WhatsApp. Es independiente de los avisos de tus pedidos.'}
+  ];
+  function setConsent(id,on,canal){
+    var o=st(); o.consents[id]={on:!!on,ts:Date.now(),ver:VER,canal:canal||'mis-datos'};
+    log(o,on?'consentimiento_otorgado':'consentimiento_revocado',id); save(o);
+  }
+
+  // ── Descarga y borrado ───────────────────────────────────────────
+  function descargar(){
+    var out={generado:new Date().toISOString(),responsable:'SSTT SpA',datos:{}};
+    inventario().forEach(function(c){ var d={}; c.keys.forEach(function(k){ d[k]=rd(k,null); }); out.datos[c.nom]=d; });
+    out.consentimientos=st();
+    var b=new Blob([JSON.stringify(out,null,2)],{type:'application/json'}), a=document.createElement('a');
+    a.href=URL.createObjectURL(b); a.download='mis-datos-sstt.json'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+    var o=st(); log(o,'descarga','portabilidad'); save(o);
+  }
+  function borrar(opts){
+    var o=st(), inv=inventario(), rem=0;
+    function quitar(id){ inv.forEach(function(c){ if(c.id===id) c.keys.forEach(function(k){ if(k==='sstt_pedidos') return; localStorage.removeItem(k); rem++; }); }); }
+    minimizar(false);
+    if(opts.exper){ quitar('exper'); quitar('despacho'); }
+    if(opts.facturacion){ quitar('facturacion'); }
+    // cotizaciones, seguimientos y similares (no son documentos tributarios)
+    inv.forEach(function(c){ if(c.id==='pedidos') c.keys.forEach(function(k){ if(k!=='sstt_pedidos'){ localStorage.removeItem(k); rem++; } }); });
+    if(opts.cuenta){ localStorage.removeItem('sstt_user'); try{ USER=null; }catch(e){} rem++; }
+    CONS.forEach(function(c){ if(o.consents[c.id]) o.consents[c.id]={on:false,ts:Date.now(),ver:VER,canal:'borrado'}; });
+    log(o,'borrado','claves eliminadas: '+rem+(opts.cuenta?' · cuenta eliminada':'')); save(o);
+    return rem;
+  }
+
+  // ── UI ───────────────────────────────────────────────────────────
+  function cerrar(){ var m=document.getElementById('privModal'); if(m) m.remove(); }
+  function fila(c,on){
+    return '<label style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid #e3e3df;border-radius:12px;background:#fff;cursor:pointer;margin-bottom:8px">'
+      +'<input type="checkbox" '+(on?'checked':'')+' onchange="SSTT_PRIV.cambiar(\''+c.id+'\',this.checked)" style="margin-top:3px">'
+      +'<div><div style="font-weight:700;font-size:13px;color:#15171C">'+esc(c.nom)+'</div><div style="font-size:11.5px;color:#5b5f68;line-height:1.4;margin-top:2px">'+esc(c.desc)+'</div></div></label>';
+  }
+  function abrir(){
+    cerrar();
+    var inv=inventario(), o=st(), prox=proximo(), n=reales().length;
+    var h='<div style="display:flex;align-items:center;gap:10px;margin-bottom:4px"><div style="font-weight:800;font-size:18px;color:#15171C">Mis datos</div><button onclick="SSTT_PRIV.cerrar()" style="margin-left:auto;background:none;border:none;font-size:20px;cursor:pointer;color:#5b5f68">✕</button></div>'
+      +'<div style="font-size:12px;color:#5b5f68;line-height:1.5;margin-bottom:14px">Decides qué guardamos y por cuánto tiempo. Comprar o cotizar nunca depende de que aceptes lo opcional.</div>';
+    // aviso de plazo
+    if(n&&prox){ var dias=Math.ceil((prox-Date.now())/86400000);
+      h+='<div style="background:#F6F6F3;border-radius:12px;padding:11px 13px;font-size:12px;line-height:1.45;margin-bottom:14px;color:#15171C"><b>Tu historial de compras</b> '+(consent('historial')?'está guardado con tu autorización hasta el '+fmtF(prox)+'.':'se conserva hasta el '+fmtF(prox)+(dias>0?' ('+dias+' días)':'')+'. Después queda solo lo que exige la ley.')+'</div>'; }
+    h+='<div style="font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#7a7e87;margin-bottom:8px">Tus autorizaciones</div>';
+    CONS.forEach(function(c){ h+=fila(c,consent(c.id)); });
+    h+='<div style="font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#7a7e87;margin:16px 0 8px">Qué guardamos y por qué</div>';
+    inv.forEach(function(c){
+      h+='<div style="border:1px solid #e3e3df;border-radius:12px;padding:10px 12px;margin-bottom:8px;background:#fff"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:13px;color:#15171C">'+esc(c.nom)+'</b><span style="font-size:11.5px;color:#7a7e87">'+(c.items?c.items+' registro(s)':'sin datos')+'</span></div>'
+        +'<div style="font-size:11.5px;color:#5b5f68;line-height:1.45;margin-top:3px"><b>Base:</b> '+esc(c.base)+'<br><b>Plazo:</b> '+esc(c.plazo)+'</div></div>'; });
+    h+='<div style="font-size:11px;color:#7a7e87;line-height:1.45;margin:6px 0 14px">Los datos de una empresa (RUT, razón social) no son datos personales; sí lo son los de las personas de contacto. Los documentos tributarios deben conservarse por ley: quedan bloqueados y no se usan para fines comerciales.</div>';
+    h+='<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button onclick="SSTT_PRIV.descargar()" style="background:#15171C;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer">Descargar mis datos</button>'
+      +'<button onclick="SSTT_PRIV.confirmarBorrar()" style="background:#fff;color:#D90F23;border:1px solid #D90F23;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer">Borrar mis datos…</button>'
+      +'<button onclick="SSTT_PRIV.simular()" style="background:#fff;color:#15171C;border:1px solid #15171C;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12px;cursor:pointer">Ver aviso de vencimiento (demo)</button></div>';
+    h+='<div id="privBorrar"></div>';
+    var reg=o.log.slice(-5).reverse().map(function(l){ return '<div style="font-size:11px;color:#5b5f68">'+esc(new Date(l.ts).toLocaleString('es-CL'))+' · '+esc(l.accion.replace(/_/g,' '))+(l.detalle?' · '+esc(l.detalle):'')+'</div>'; }).join('');
+    h+='<div style="font-weight:800;font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:#7a7e87;margin:6px 0 6px">Registro de tus decisiones</div>'+(reg||'<div style="font-size:11px;color:#7a7e87">Aún no hay decisiones registradas.</div>')
+      +'<div style="font-size:11px;color:#7a7e87;margin-top:12px">Otros derechos (rectificar, oponerte): <a href="mailto:ventas@sstt.cl" style="color:#D90F23;font-weight:700">ventas@sstt.cl</a> · <a href="#" onclick="event.preventDefault();SSTT_PRIV.cerrar();cookieConsentReopen()" style="color:#D90F23;font-weight:700">preferencias de cookies</a></div>';
+    var m=document.createElement('div'); m.id='privModal';
+    m.style.cssText='position:fixed;inset:0;z-index:99998;background:rgba(21,23,28,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+    m.innerHTML='<div role="dialog" aria-modal="true" aria-label="Mis datos" style="background:#FBFBF9;border-radius:18px;max-width:540px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+h+'</div>';
+    m.addEventListener('click',function(e){ if(e.target===m) cerrar(); });
+    document.body.appendChild(m);
+  }
+  function confirmarBorrar(){
+    var b=document.getElementById('privBorrar'); if(!b) return;
+    b.innerHTML='<div style="border:1px solid #D90F23;border-radius:12px;padding:12px;margin-bottom:14px;background:#fff"><div style="font-weight:800;font-size:13px;color:#15171C;margin-bottom:6px">¿Qué quieres borrar?</div>'
+      +'<div style="font-size:11.5px;color:#5b5f68;line-height:1.45;margin-bottom:8px">Siempre se reduce el detalle de tus compras. Los documentos tributarios quedan bloqueados por ley (solo N° de orden, fecha, monto y RUT). Esto no se puede deshacer.</div>'
+      +'<label style="display:block;font-size:12px;margin-bottom:4px"><input type="checkbox" id="privBx1" checked> Favoritos, proyectos, carro y direcciones</label>'
+      +'<label style="display:block;font-size:12px;margin-bottom:4px"><input type="checkbox" id="privBx2"> e-RUT y datos de facturación</label>'
+      +'<label style="display:block;font-size:12px;margin-bottom:10px"><input type="checkbox" id="privBx3"> Eliminar también mi cuenta</label>'
+      +'<button onclick="SSTT_PRIV.ejecutarBorrar()" style="background:#D90F23;color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer;margin-right:8px">Sí, borrar</button><button onclick="document.getElementById(\'privBorrar\').innerHTML=\'\'" style="background:#fff;border:1px solid #15171C;border-radius:10px;padding:9px 14px;font-weight:700;font-size:12px;cursor:pointer">Cancelar</button></div>';
+  }
+  function ejecutarBorrar(){
+    var n=borrar({exper:document.getElementById('privBx1').checked,facturacion:document.getElementById('privBx2').checked,cuenta:document.getElementById('privBx3').checked});
+    toast('Listo: se borraron '+n+' registro(s). Los documentos tributarios quedan bloqueados por ley.'); abrir();
+  }
+  // ── Aviso de vencimiento (pop-up neutral; mismo texto para correo/WhatsApp) ──
+  function textoAviso(f){ return 'SSTT: tu historial de compras en la tienda se conservará hasta el '+fmtF(f)+'. Puedes elegir si lo guardamos para mejorar tu experiencia, conservar solo lo exigido por ley o borrarlo, en "Mis datos" (sstt.cl).'; }
+  function popup(f,demo){
+    if(document.getElementById('privAviso')) return;
+    var canales=['pop-up en el sitio','correo a '+((typeof USER!=='undefined'&&USER&&USER.email)?USER.email:'tu correo')]; if(consent('mkt_wa')) canales.push('WhatsApp');
+    var d=document.createElement('div'); d.id='privAviso'; d.setAttribute('role','dialog');
+    d.style.cssText='position:fixed;left:16px;bottom:16px;z-index:99997;max-width:380px;background:#fff;border:1px solid #15171C;border-radius:16px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.25);font-family:inherit';
+    d.innerHTML='<div style="font-weight:800;font-size:14px;color:#15171C;margin-bottom:6px">Tu historial de compras vence pronto'+(demo?' <span style="font-size:10px;color:#D90F23">DEMO</span>':'')+'</div>'
+      +'<div style="font-size:12px;color:#5b5f68;line-height:1.5;margin-bottom:10px">Se conserva hasta el '+esc(fmtF(f))+'. ¿Qué prefieres? Si no eliges, lo reduciremos a lo mínimo que exige la ley.</div>'
+      +'<div style="display:flex;flex-direction:column;gap:6px"><button onclick="SSTT_PRIV.elegir(\'guardar\')" style="background:#15171C;color:#fff;border:none;border-radius:10px;padding:9px;font-weight:700;font-size:12px;cursor:pointer">Guardar mi historial (mejorar mi experiencia)</button>'
+      +'<button onclick="SSTT_PRIV.elegir(\'minimo\')" style="background:#fff;border:1px solid #15171C;border-radius:10px;padding:9px;font-weight:700;font-size:12px;cursor:pointer">Solo lo que exige la ley</button>'
+      +'<button onclick="SSTT_PRIV.elegir(\'borrar\')" style="background:#fff;border:1px solid #D90F23;color:#D90F23;border-radius:10px;padding:9px;font-weight:700;font-size:12px;cursor:pointer">Borrar lo que se pueda</button>'
+      +'<button onclick="SSTT_PRIV.elegir(\'despues\')" style="background:none;border:none;font-size:11.5px;color:#5b5f68;cursor:pointer;text-decoration:underline">Decidir después</button></div>'
+      +'<div style="font-size:10.5px;color:#7a7e87;margin-top:8px;line-height:1.4">Este aviso también se enviaría por: '+esc(canales.join(', '))+'. Es informativo, sin publicidad.</div>';
+    document.body.appendChild(d);
+  }
+  function elegir(op){
+    var d=document.getElementById('privAviso'); if(d) d.remove();
+    var o=st();
+    if(op==='guardar'){ setConsent('historial',true,'aviso-vencimiento'); toast('Listo: guardaremos tu historial. Te volveremos a preguntar en '+PLAZOS.historial_meses+' meses.'); }
+    else if(op==='minimo'){ setConsent('historial',false,'aviso-vencimiento'); var n=minimizar(false); toast('Listo: dejamos solo lo exigido por ley'+(n?' ('+n+' pedido(s))':'')+'.'); }
+    else if(op==='borrar'){ borrar({exper:true,facturacion:false,cuenta:false}); toast('Listo: borramos lo que la ley permite.'); }
+    else { o=st(); o.pospuesto=Date.now(); save(o); }
+  }
+  function revisar(){
+    try{
+      var o=st(), now=Date.now();
+      minimizar(true);                                        // vencidos sin respuesta → mínimo legal (silencio ≠ consentimiento)
+      var f=proximo(); if(!f) return;
+      if(f-now<=PLAZOS.aviso_dias*86400000 && f>now && !(o.pospuesto&&now-o.pospuesto<7*86400000)) popup(f,false);
+    }catch(e){ console.warn('[priv]',e); }
+  }
+  window.SSTT_PRIV={abrir:abrir,cerrar:cerrar,cambiar:function(id,on){ setConsent(id,on); toast(on?'Autorización guardada':'Autorización retirada'); },
+    descargar:descargar,confirmarBorrar:confirmarBorrar,ejecutarBorrar:ejecutarBorrar,elegir:elegir,revisar:revisar,
+    simular:function(){ cerrar(); var f=Date.now()+12*86400000; popup(f,true); try{ console.info(textoAviso(f)); }catch(e){} },
+    _aviso:textoAviso,_plazos:PLAZOS};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(revisar,2500); }); else setTimeout(revisar,2500);
+})();
+
+
+// ══ s219 · VENTA DE ALMACENAMIENTO ASIGNADA (escasez mundial de discos) ═══════════════════════
+// Reglas (editables en CFG): HDD/SSD solo con grabador · 1 por equipo · capacidad máx. = canales × tbPorCanal.
+// microSD libre. Kits con disco incluido no admiten otro. En producción, el servidor debe volver a validar el pedido.
+(function(){
+  var CFG={activo:true,tbPorCanal:0.25,porEquipo:1,wa:'56930502234',mail:'ventas@sstt.cl'};
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function nom(p){ return String((p&&p.nombre)||''); }
+  function isRecorder(p){ return !!p && p.cat==='nvr' && /\b(NVR|XVR|DVR)\b/i.test(nom(p)+' '+(p.codigo||'')) && !/servicio|gabinete/i.test(nom(p)); }
+  function kitConDisco(p){ return !!p && /^KIT-/i.test(p.codigo||'') && /disco/i.test(nom(p)); }
+  function isDisk(p){ return !!p && !isRecorder(p) && !kitConDisco(p) && /^(disco|ssd)\b/i.test(nom(p).trim()) && !/servicio|micro ?sd/i.test(nom(p)); }
+  function canales(p){ var m=nom(p).match(/(\d{1,3})\s*CH\b/i); return m?parseInt(m[1],10):null; }
+  function capTB(p){ var m=nom(p).match(/(\d+(?:[.,]\d+)?)\s*TB/i); return m?parseFloat(m[1].replace(',','.')):99; }
+  function maxTB(ch){ return ch?Math.max(1,ch*CFG.tbPorCanal):1; }
+  function fTB(n){ return (n%1===0?n:n.toFixed(1))+' TB'; }
+  function validar(cart){
+    var recs=[],disks=[];
+    (cart||[]).forEach(function(it){
+      var q=Math.max(1,it.qty||1), i;
+      if(isRecorder(it)){ var ch=canales(it); for(i=0;i<q*CFG.porEquipo;i++) recs.push({it:it,ch:ch,max:maxTB(ch)}); }
+      else if(isDisk(it)){ for(i=0;i<q;i++) disks.push({it:it,cap:capTB(it)}); }
+    });
+    var free=recs.slice().sort(function(a,b){return a.max-b.max;}), errs=[], mx=recs.reduce(function(m,r){return Math.max(m,r.max);},0);
+    disks.sort(function(a,b){return b.cap-a.cap;}).forEach(function(d){
+      var k=-1; for(var j=0;j<free.length;j++){ if(free[j].max>=d.cap){ k=j; break; } }
+      if(k>=0){ free.splice(k,1); return; }
+      var motivo=!recs.length?'sin_grabador':(mx>=d.cap?'cantidad':'capacidad');
+      errs.push({it:d.it,cap:d.cap,motivo:motivo,max:mx});
+    });
+    var seen={}; return errs.filter(function(e){ var k=e.it.id+e.motivo; if(seen[k]) { seen[k].n++; return false; } e.n=1; seen[k]=e; return true; });
+  }
+  function sugerencia(maxT){
+    var c=(typeof PRODUCTS!=='undefined'?PRODUCTS:[]).filter(function(p){ return isDisk(p)&&!p.mkt&&p.stock!=='agotado'&&capTB(p)<=maxT; });
+    c.sort(function(a,b){ return capTB(b)-capTB(a)||a.pneto-b.pneto; }); return c[0]||null;
+  }
+  function msgErr(e){
+    var n=esc(e.it.codigo);
+    if(e.motivo==='sin_grabador') return '<b>'+n+'</b> ('+fTB(e.cap)+'): los discos se venden junto a un grabador. Agrega primero el grabador al carro.';
+    if(e.motivo==='cantidad') return '<b>'+n+'</b>: solo se vende <b>1 disco por grabador</b> y ya tienes uno asignado a cada equipo del carro.';
+    return '<b>'+n+'</b> ('+fTB(e.cap)+'): excede el máximo para tu grabador, que es <b>'+fTB(e.max)+'</b> (4 canales hasta 1 TB, 8 hasta 2 TB, 16 hasta 4 TB, 32 hasta 8 TB).';
+  }
+  // ── Modal ────────────────────────────────────────────────────
+  function cerrar(){ var m=document.getElementById('stockModal'); if(m) m.remove(); }
+  function waRepos(){ return 'https://wa.me/'+CFG.wa+'?text='+encodeURIComponent('Hola SSTT, necesito reposición de un disco duro por falla/garantía. Modelo del grabador: '); }
+  function modal(modo,errs){
+    cerrar();
+    var t=modo==='info'?'Venta de discos duros: asignación por escasez':(modo==='guard'?'Ajusta tu carro para continuar':'No pudimos agregar este disco');
+    var h='<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:8px"><div style="font-weight:800;font-size:17px;color:#15171C;line-height:1.25">'+t+'</div><button onclick="SSTT_STOCK.cerrar()" aria-label="Cerrar" style="margin-left:auto;background:none;border:none;font-size:20px;cursor:pointer;color:#5b5f68">✕</button></div>';
+    if(errs&&errs.length){
+      h+='<div style="background:#FFF4F5;border:1px solid #F3C4CA;border-radius:12px;padding:11px 13px;margin-bottom:12px;font-size:12.5px;line-height:1.5;color:#15171C">'+errs.map(function(e){ return '<div style="margin-bottom:5px">'+msgErr(e)+'</div>'; }).join('')+'</div>';
+    }
+    h+='<div style="font-size:12.5px;line-height:1.55;color:#33363d;margin-bottom:12px">Los fabricantes de discos han vendido su producción a centros de datos de inteligencia artificial y hay poco stock en todo el mundo. Para que <b>todos los instaladores</b> puedan cerrar sus proyectos, asignamos los discos así:</div>'
+      +'<ul style="margin:0 0 12px;padding-left:18px;font-size:12.5px;line-height:1.6;color:#15171C"><li>Se venden <b>junto a un grabador</b>, <b>1 disco por equipo</b>.</li><li>Capacidad máxima según canales: <b>4 canales 1 TB · 8 canales 2 TB · 16 canales 4 TB · 32 canales 8 TB</b>.</li><li>Los kits que ya traen disco no admiten otro.</li><li><b>microSD:</b> sin restricción por ahora, sujeto a stock.</li></ul>'
+      +'<div style="font-size:12px;line-height:1.5;color:#5b5f68;margin-bottom:14px">Esto no busca complicarte la compra: es para que nunca te quedes con un grabador sin disco. ¿Necesitas más días de grabación o reponer un disco por falla o garantía? <a href="'+waRepos()+'" target="_blank" rel="noopener noreferrer" style="color:#D90F23;font-weight:700">Escríbenos por WhatsApp</a> y lo resolvemos.</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap">'
+      +(modo==='guard'?'<button onclick="SSTT_STOCK.ajustar()" style="background:#15171C;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer">Ajustar mi carro automáticamente</button>':'')
+      +(modo==='deny'&&errs&&errs[0]&&errs[0].motivo==='capacidad'&&sugerencia(errs[0].max)?'<button onclick="SSTT_STOCK.cerrar();addCart(PRODUCTS.find(function(x){return x.id==='+sugerencia(errs[0].max).id+';}))" style="background:#15171C;color:#fff;border:none;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer">Agregar '+esc(sugerencia(errs[0].max).codigo)+' ('+fTB(capTB(sugerencia(errs[0].max)))+')</button>':'')
+      +'<button onclick="SSTT_STOCK.cerrar()" style="background:#fff;border:1px solid #15171C;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer">'+(modo==='info'?'Entendido':'Cerrar')+'</button>'
+      +'<button onclick="SSTT_STOCK.cerrar();showFooterPage(\'almacenamiento\')" style="background:none;border:none;color:#D90F23;font-weight:700;font-size:12px;cursor:pointer;text-decoration:underline">Ver detalle</button></div>';
+    var m=document.createElement('div'); m.id='stockModal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+    m.style.cssText='position:fixed;inset:0;z-index:99996;background:rgba(21,23,28,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+    m.innerHTML='<div style="background:#FBFBF9;border-radius:18px;max-width:500px;width:100%;max-height:90vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+h+'</div>';
+    m.addEventListener('click',function(e){ if(e.target===m) cerrar(); });
+    document.body.appendChild(m);
+  }
+  // ── Ajuste automático ────────────────────────────────────────
+  function quitar(it){ it.qty=(it.qty||1)-1; if(it.qty<=0) S.cart=S.cart.filter(function(c){return c!==it;}); }
+  function normalizar(){
+    var cambios=[], guard=0, errs;
+    while((errs=validar(S.cart)).length && guard++<20){
+      var e=errs[0], it=S.cart.find(function(c){return c.id===e.it.id;}); if(!it) break;
+      quitar(it);
+      if(e.motivo==='capacidad'){ var sg=sugerencia(e.max); if(sg){ var ex=S.cart.find(function(c){return c.id===sg.id;}); if(ex) ex.qty++; else S.cart.push(Object.assign({},sg,{qty:1})); cambios.push(e.it.codigo+' → '+sg.codigo); continue; } }
+      cambios.push('Quitamos '+e.it.codigo+(e.motivo==='sin_grabador'?' (ya no hay grabador en el carro)':' (1 disco por grabador)'));
+    }
+    if(cambios.length){ try{ saveCart(); }catch(x){} }
+    return cambios;
+  }
+  function ajustar(){
+    var cambios=normalizar();
+    try{ renderCart(); updateBadge(); }catch(x){}
+    cerrar(); try{ showToast('Carro ajustado: '+(cambios.join(' · ')||'sin cambios'),5000); }catch(x){}
+  }
+  // ── Aviso en ficha ───────────────────────────────────────────
+  function noticeHTML(p){
+    if(!CFG.activo) return '';
+    var box=function(t){ return '<div style="border:1px solid #E3C97A;background:#FFFBEF;border-radius:12px;padding:10px 12px;margin:10px 0;font-size:12px;line-height:1.5;color:#15171C">'+t+' <a href="#" onclick="event.preventDefault();showFooterPage(\'almacenamiento\')" style="color:#D90F23;font-weight:700">Ver detalle</a></div>'; };
+    if(isDisk(p)) return box('<b>Venta asignada por escasez mundial de discos.</b> Se vende junto a un grabador, 1 por equipo y hasta 1 TB en 4 canales, 2 TB en 8, 4 TB en 16 y 8 TB en 32 canales. Así todos los instaladores pueden terminar sus proyectos.');
+    if(isRecorder(p)){ var ch=canales(p); return box('<b>Disco para este equipo:</b> hasta '+fTB(maxTB(ch))+' (1 por equipo)'+(ch?' · '+ch+' canales':'')+'. Escasez mundial de discos: asignamos el stock para que no te falte uno.'); }
+    if(kitConDisco(p)) return box('Este kit ya incluye disco; no se vende otro adicional mientras dure la escasez.');
+    return '';
+  }
+  // ── Guardas ──────────────────────────────────────────────────
+  function guard(){
+    if(!CFG.activo) return true;
+    var c=normalizar(); if(c.length){ try{ renderCart(); updateBadge(); showToast('Ajustamos tu carro: '+c.join(' · '),6000); }catch(x){} }
+    var e=validar(S.cart); if(!e.length) return true;
+    modal('guard',e); return false;
+  }
+  var vistoInfo=false;
+  var oa=window.addCart;
+  window.addCart=addCart=function(p){
+    if(CFG.activo && isDisk(p)){
+      var e=validar(S.cart.concat([Object.assign({},p,{qty:1})])).filter(function(x){return x.it.id===p.id;});
+      if(e.length){ modal('deny',e); return; }
+      var r=oa.apply(this,arguments);
+      if(!vistoInfo){ vistoInfo=true; setTimeout(function(){ modal('info'); },350); }
+      return r;
+    }
+    return oa.apply(this,arguments);
+  };
+  function revisarQty(id,antes){
+    var it=S.cart.find(function(c){return c.id===id;}); if(!it||!isDisk(it)) return;
+    var e=validar(S.cart).filter(function(x){return x.it.id===id;});
+    if(e.length){ it.qty=antes; try{ saveCart(); renderCart(); updateBadge(); }catch(x){} modal('deny',e); }
+  }
+  var oc=window.changeQty; window.changeQty=changeQty=function(id,d){ var it=S.cart.find(function(c){return c.id===id;}), a=it?it.qty:1; var r=oc.apply(this,arguments); revisarQty(id,a); return r; };
+  var os=window.setQty; window.setQty=setQty=function(id,input){ var it=S.cart.find(function(c){return c.id===id;}), a=it?it.qty:1; var r=os.apply(this,arguments); revisarQty(id,a); return r; };
+  // Aviso permanente en el carro
+  var orr=window.renderCart;
+  window.renderCart=renderCart=function(){
+    var _cam=[]; try{ if(CFG.activo) _cam=normalizar(); }catch(x){}
+    var r=orr.apply(this,arguments);
+    if(_cam.length){ try{ updateBadge(); showToast('Ajustamos tu carro: '+_cam.join(' · '),6000); }catch(x){} }
+    try{
+      var host=document.getElementById('cartItems'); if(!host||!CFG.activo) return r;
+      var old=document.getElementById('stockCartNote'); if(old) old.remove();
+      var tieneDisco=S.cart.some(function(c){return isDisk(c);}), errs=validar(S.cart);
+      if(!tieneDisco&&!errs.length) return r;
+      var d=document.createElement('div'); d.id='stockCartNote'; d.setAttribute('role','status');
+      d.style.cssText='margin:0 0 10px;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.5;color:#15171C;border:1px solid '+(errs.length?'#F3C4CA':'#E3C97A')+';background:'+(errs.length?'#FFF4F5':'#FFFBEF');
+      d.innerHTML=errs.length?('<b>Revisa tus discos:</b> '+errs.map(msgErr).join(' ')+' <a href="#" onclick="event.preventDefault();SSTT_STOCK.ajustar()" style="color:#D90F23;font-weight:700">Ajustar carro</a>')
+        :'<b>Venta de discos asignada:</b> 1 disco por grabador y capacidad según sus canales. <a href="#" onclick="event.preventDefault();showFooterPage(\'almacenamiento\')" style="color:#D90F23;font-weight:700">Por qué</a>';
+      host.insertBefore(d,host.firstChild);
+    }catch(x){}
+    return r;
+  };
+  // Bloquear avance de compra / cotización con configuración inválida
+  var ock=window.checkout; window.checkout=checkout=function(){ if(!guard()) return; return ock.apply(this,arguments); };
+  var ocg=window.checkoutGoTo; window.checkoutGoTo=checkoutGoTo=function(step){ if(step>0 && !guard()) return; return ocg.apply(this,arguments); };
+  var ocw=window.cotizarWhatsApp; window.cotizarWhatsApp=cotizarWhatsApp=function(){ if(!guard()) return; return ocw.apply(this,arguments); };
+  var oec=window.ejecutarCotizacion; window.ejecutarCotizacion=ejecutarCotizacion=function(){ if(!guard()) return; return oec.apply(this,arguments); };
+  function init(){ try{ var c=normalizar(); if(c.length){ renderCart(); updateBadge(); } }catch(x){} }
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(init,800); }); else setTimeout(init,800);
+  window.addEventListener('storage',function(ev){ if(ev.key==='sstt_cart'){ try{ S.cart=JSON.parse(ev.newValue||'[]'); renderCart(); updateBadge(); }catch(x){} } });
+  window.SSTT_STOCK={normalizar:normalizar,CFG:CFG,validar:validar,ajustar:ajustar,cerrar:cerrar,noticeHTML:noticeHTML,guard:guard,isDisk:isDisk,isRecorder:isRecorder,canales:canales,maxTB:maxTB,modal:modal};
 })();
 
 // ── Cotización + fichas técnicas (descarga PDFs individuales y los concatena) ──
@@ -44859,7 +45202,7 @@ function waUpdateWaLink(userMsg, reply) {
 // self-check en DOMContentLoaded console.warn-ea si L2 y SSTT_VER se desincronizan.
 // (El comentario header de Color Lab pasó a marcador de origen "desde s135", ya no es versión.)
 // s127: A1 Fase B Tier2 — 33 grises legacy del ramp (#1a1a1a/var(--g1)/var(--g3)/#bbb/#e0e0e0) -> tokens (--black/--g1/--g3/--g4/--g5) SOLO en contextos CSS-renderables (style inline / .style.X). Canvas/Chart/SVG-attr excluidos (var() no resuelve). Cero corrimiento de color (swaps exactos).
-window.SSTT_VER = { ver:'s216', fecha:'Martes 8 de Diciembre del 2026' };
+window.SSTT_VER = { ver:'s220', fecha:'Martes 8 de Diciembre del 2026' };
 // s101: DOM update en DOMContentLoaded (verChip está al final del body)
 document.addEventListener('DOMContentLoaded', function() {
   var v = window.SSTT_VER;
@@ -45026,7 +45369,7 @@ function trackShowResult(pedido, email) {
   var badge = document.getElementById('trackResBadge');
   if (badge) {
     var labels = {confirmado:'✓ Confirmado', preparando:''+_ico('package')+' Preparando', despachado:''+_ico('truck')+' Despachado', entregado:'✓ Entregado'};
-    badge.textContent = labels[pedido.estado] || pedido.estado;
+    if (labels[pedido.estado]) badge.innerHTML = labels[pedido.estado]; else badge.textContent = pedido.estado || '—';
     badge.className = 'track-status-badge ' + (pedido.estado || 'confirmado');
   }
 
