@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s220 -->
+<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s221 -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -38703,8 +38703,17 @@ window.cotIntClearLogo=function(){ SSTT_COT.clearLogo(); };
     var e=validar(S.cart).filter(function(x){return x.it.id===id;});
     if(e.length){ it.qty=antes; try{ saveCart(); renderCart(); updateBadge(); }catch(x){} modal('deny',e); }
   }
-  var oc=window.changeQty; window.changeQty=changeQty=function(id,d){ var it=S.cart.find(function(c){return c.id===id;}), a=it?it.qty:1; var r=oc.apply(this,arguments); revisarQty(id,a); return r; };
-  var os=window.setQty; window.setQty=setQty=function(id,input){ var it=S.cart.find(function(c){return c.id===id;}), a=it?it.qty:1; var r=os.apply(this,arguments); revisarQty(id,a); return r; };
+  function _qtyOK(id,nuevaQty){
+    var it=S.cart.find(function(c){return c.id===id;}); if(!it||!isDisk(it)||nuevaQty<=it.qty) return true;
+    var sim=S.cart.map(function(c){ return c.id===id?Object.assign({},c,{qty:nuevaQty}):c; });
+    var e=validar(sim).filter(function(x){return x.it.id===id;});
+    if(e.length){ modal('deny',e); return false; } return true;
+  }
+  var oc=window.changeQty; window.changeQty=changeQty=function(id,d){ var it=S.cart.find(function(c){return c.id===id;}); if(it&&!_qtyOK(id,it.qty+d)) return; return oc.apply(this,arguments); };
+  var os=window.setQty; window.setQty=setQty=function(id,input){
+    var it=S.cart.find(function(c){return c.id===id;}), v=parseInt(input&&input.value)||1;
+    if(it&&!_qtyOK(id,Math.max(1,Math.min(999,v)))){ if(input) input.value=it.qty; return; }
+    return os.apply(this,arguments); };
   // Aviso permanente en el carro
   var orr=window.renderCart;
   window.renderCart=renderCart=function(){
@@ -45202,7 +45211,7 @@ function waUpdateWaLink(userMsg, reply) {
 // self-check en DOMContentLoaded console.warn-ea si L2 y SSTT_VER se desincronizan.
 // (El comentario header de Color Lab pasó a marcador de origen "desde s135", ya no es versión.)
 // s127: A1 Fase B Tier2 — 33 grises legacy del ramp (#1a1a1a/var(--g1)/var(--g3)/#bbb/#e0e0e0) -> tokens (--black/--g1/--g3/--g4/--g5) SOLO en contextos CSS-renderables (style inline / .style.X). Canvas/Chart/SVG-attr excluidos (var() no resuelve). Cero corrimiento de color (swaps exactos).
-window.SSTT_VER = { ver:'s220', fecha:'Martes 8 de Diciembre del 2026' };
+window.SSTT_VER = { ver:'s221', fecha:'Martes 8 de Diciembre del 2026' };
 // s101: DOM update en DOMContentLoaded (verChip está al final del body)
 document.addEventListener('DOMContentLoaded', function() {
   var v = window.SSTT_VER;
