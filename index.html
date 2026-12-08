@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s221 -->
+<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s222 -->
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -17934,6 +17934,13 @@ body.cart-open #proyectoListadoBtn {
   .tool-svg-wrap { max-width:100% !important; }
 }
 
+
+/* s222: selector de cantidad antes de agregar */
+.qty-pick{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--g5,#d9d9d4);border-radius:10px;padding:0 4px 0 10px;height:42px;background:#fff;font-size:11px;font-weight:700;color:var(--g2,#5b5f68);cursor:text}
+.qty-pick input{width:56px;height:36px;border:none;outline:none;background:transparent;font-weight:800;font-size:15px;font-family:inherit;color:var(--black,#15171C);text-align:center}
+.qty-pick:focus-within{border-color:var(--black,#15171C);box-shadow:0 0 0 2px rgba(21,23,28,.12)}
+.qty-pick-card{grid-column:1 / -1;height:34px;justify-content:space-between;margin-bottom:2px}
+.qty-pick-card input{height:30px;font-size:14px}
 </style>
 
 <script>
@@ -25039,7 +25046,8 @@ window.renderProductCard = function(p) {
                 <span>Cotizar</span>
               </button>`;
             }
-            return `<button class="pca-btn pca-btn-red" onclick="addCart(PRODUCTS.find(x=>x.id===${p.id}))" title="Comprar">
+            return `<label class="qty-pick qty-pick-card" title="Cantidad"><span>Cant.</span><input type="number" id="pq_${p.id}" min="1" max="999" value="1" inputmode="numeric" aria-label="Cantidad a comprar" onclick="event.stopPropagation()" onkeydown="if(event.key==='Enter'){event.preventDefault();addCartN(PRODUCTS.find(x=>x.id===${p.id}),qtyVal('pq_${p.id}'));}"></label>
+            <button class="pca-btn pca-btn-red" onclick="addCartN(PRODUCTS.find(x=>x.id===${p.id}),qtyVal('pq_${p.id}'))" title="Comprar">
               <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
               <span>Comprar</span>
             </button>`;
@@ -31045,7 +31053,8 @@ function _pmBuildModal(id) {
                 <svg width="13" height="13" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M20.188 10.934c.326.427.326 1.705 0 2.132C18.768 14.99 15.636 18 12 18c-3.636 0-6.768-3.01-8.188-4.934-.326-.427-.326-1.705 0-2.132C5.232 9.01 8.364 6 12 6c3.636 0 6.768 3.01 8.188 4.934z"/></svg>
                 Simular FOV
               </button>` : '';
-              return `<button class="pm-btn-primary" onclick="pmAddCart(${id})">
+              return `<label class="qty-pick" title="Cantidad"><span>Cant.</span><input type="number" id="pmQty" min="1" max="999" value="1" inputmode="numeric" aria-label="Cantidad a agregar" onkeydown="if(event.key==='Enter'){event.preventDefault();pmAddCart(${id});}"></label>
+              <button class="pm-btn-primary" onclick="pmAddCart(${id})">
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
                 Agregar al carro
               </button>
@@ -31313,6 +31322,29 @@ function pmSimularFOV(id) {
 }
 window.pmSimularFOV = pmSimularFOV;
 
+
+// ══ s222 · Cantidad antes de agregar al carro ═══════════════════════════════════
+function qtyVal(id){ var el=document.getElementById(id), n=parseInt(el&&el.value,10); if(!(n>=1)) n=1; return Math.min(999,n); }
+function addCartN(p,n){
+  n=Math.max(1,Math.min(999,parseInt(n,10)||1));
+  if(!p){ showToast('✕ Producto no encontrado'); return; }
+  var antes=(S.cart.find(function(c){return c.id===p.id;})||{qty:0}).qty;
+  addCart(p);                                           // reglas B2B, discos y toast las aplica addCart
+  if(n<=1) return;
+  var it=S.cart.find(function(c){return c.id===p.id;}); if(!it||it.qty<=antes) return;   // no se agregó (bloqueado)
+  var pedido=n, logrado=1, bloqueado=false;
+  for(var k=1;k<n;k++){
+    it.qty++;
+    if(window.SSTT_STOCK && SSTT_STOCK.isDisk(it)){
+      var e=SSTT_STOCK.validar(S.cart).filter(function(x){return x.it.id===it.id;});
+      if(e.length){ it.qty--; bloqueado=true; SSTT_STOCK.modal('deny',e); break; }
+    }
+    logrado++;
+  }
+  saveCart(); renderCart(); updateBadge();
+  try{ showToast(p.codigo+' · '+logrado+' unidad'+(logrado!==1?'es':'')+' en el carro'+(bloqueado?' (solo '+logrado+' de '+pedido+', por la regla de discos)':''),4000); }catch(x){}
+}
+
 function pmAddCart(id) {
   const p = PRODUCTS.find(x=>x.id===id);
   if (!p) return;
@@ -31322,7 +31354,7 @@ function pmAddCart(id) {
     abrirProyectoModal(id);
     return;
   }
-  addCart(p);
+  addCartN(p, qtyVal('pmQty'));
   closeProdModal();
 }
 function pmAddCot(id) {
@@ -38693,7 +38725,7 @@ window.cotIntClearLogo=function(){ SSTT_COT.clearLogo(); };
       var e=validar(S.cart.concat([Object.assign({},p,{qty:1})])).filter(function(x){return x.it.id===p.id;});
       if(e.length){ modal('deny',e); return; }
       var r=oa.apply(this,arguments);
-      if(!vistoInfo){ vistoInfo=true; setTimeout(function(){ modal('info'); },350); }
+      if(!vistoInfo){ vistoInfo=true; setTimeout(function(){ if(!document.getElementById('stockModal')) modal('info'); },350); }
       return r;
     }
     return oa.apply(this,arguments);
@@ -45211,7 +45243,7 @@ function waUpdateWaLink(userMsg, reply) {
 // self-check en DOMContentLoaded console.warn-ea si L2 y SSTT_VER se desincronizan.
 // (El comentario header de Color Lab pasó a marcador de origen "desde s135", ya no es versión.)
 // s127: A1 Fase B Tier2 — 33 grises legacy del ramp (#1a1a1a/var(--g1)/var(--g3)/#bbb/#e0e0e0) -> tokens (--black/--g1/--g3/--g4/--g5) SOLO en contextos CSS-renderables (style inline / .style.X). Canvas/Chart/SVG-attr excluidos (var() no resuelve). Cero corrimiento de color (swaps exactos).
-window.SSTT_VER = { ver:'s221', fecha:'Martes 8 de Diciembre del 2026' };
+window.SSTT_VER = { ver:'s222', fecha:'Martes 8 de Diciembre del 2026' };
 // s101: DOM update en DOMContentLoaded (verChip está al final del body)
 document.addEventListener('DOMContentLoaded', function() {
   var v = window.SSTT_VER;
