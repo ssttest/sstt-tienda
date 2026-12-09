@@ -1,7 +1,22 @@
 <!DOCTYPE html>
-<!-- SSTT Tienda · Generado: Martes 8 de Diciembre del 2026 · s222 -->
+<!-- SSTT Tienda · Generado: Miércoles 9 de Diciembre del 2026 · s227 -->
 <html lang="es">
 <head>
+<script>
+/* s227: respaldo en memoria si el navegador bloquea localStorage/sessionStorage (vista previa aislada, modo privado estricto).
+   Solo se activa cuando el acceso lanza error; en sstt.cl / GitHub Pages no hace nada. Los datos duran lo que dura la pestaña. */
+(function(){
+  ['localStorage','sessionStorage'].forEach(function(n){
+    var ok=true; try{ var t=window[n]; t.getItem('__sstt_probe'); }catch(e){ ok=false; }
+    if(ok) return;
+    var m={}, has=function(k){ return Object.prototype.hasOwnProperty.call(m,k); };
+    var st={ getItem:function(k){ return has(k)?m[k]:null; }, setItem:function(k,v){ m[k]=String(v); },
+      removeItem:function(k){ delete m[k]; }, clear:function(){ m={}; }, key:function(i){ return Object.keys(m)[i]||null; } };
+    Object.defineProperty(st,'length',{get:function(){ return Object.keys(m).length; }});
+    try{ Object.defineProperty(window,n,{value:st,configurable:true}); }catch(e){}
+  });
+})();
+</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, interactive-widget=resizes-content">
 <meta name="referrer" content="no-referrer-when-downgrade">
@@ -17941,6 +17956,7 @@ body.cart-open #proyectoListadoBtn {
 .qty-pick:focus-within{border-color:var(--black,#15171C);box-shadow:0 0 0 2px rgba(21,23,28,.12)}
 .qty-pick-card{grid-column:1 / -1;height:34px;justify-content:space-between;margin-bottom:2px}
 .qty-pick-card input{height:30px;font-size:14px}
+.hand-btn{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:10px;border:1px solid var(--red,#D90F23);background:#fff;color:var(--red,#D90F23);font:700 12px var(--font,system-ui);cursor:pointer}.hand-btn:hover{background:var(--red,#D90F23);color:#fff}
 </style>
 
 <script>
@@ -21286,14 +21302,14 @@ button,input,select,a,p,h1,h2,h3,span,div:not(.anim-paused){
       <h2 class="ai-title">Soporte Técnico <em>AI</em><br>disponible 24/7</h2>
       <p class="ai-sub">Entrenado en toda la gama Dahua. Experto en óptica DORI, reglas IVS, PoE, almacenamiento, sensores, fuentes y diseño de sistemas de videovigilancia.</p>
       <div class="hero-chips" id="heroChips">
-        <span class="hchip" onclick="askChipAI(this)">Calcular focal para mi escena</span><!-- s163: sin emoji -->
-        <span class="hchip" onclick="askChipAI(this)">¿Cuánto disco necesito?</span>
-        <span class="hchip" onclick="askChipAI(this)">Distancia DORI reconocimiento</span>
-        <span class="hchip" onclick="askChipAI(this)">Caída de tensión en cable UTP</span>
-        <span class="hchip" onclick="askChipAI(this)">Mejor cámara para oscuridad total</span>
-        <span class="hchip" onclick="askChipAI(this)">WizSense vs WizMind diferencias</span>
-        <span class="hchip" onclick="askChipAI(this)">Configurar LPR lectura patentes</span>
-        <span class="hchip" onclick="askChipAI(this)">¿Alcanza mi switch PoE?</span>
+        <span class="hchip" data-route="tool:fovCalc" onclick="SSTT_HANDOFF.chip(this)">Calcular focal para mi escena</span>
+        <span class="hchip" data-route="tool:hddGuide" onclick="SSTT_HANDOFF.chip(this)">¿Cuánto disco necesito?</span>
+        <span class="hchip" data-route="soporte" onclick="SSTT_HANDOFF.chip(this)">Distancia DORI reconocimiento</span>
+        <span class="hchip" data-route="tool:cableCalc" onclick="SSTT_HANDOFF.chip(this)">Caída de tensión en cable UTP</span>
+        <span class="hchip" data-route="asesor" onclick="SSTT_HANDOFF.chip(this)">Mejor cámara para oscuridad total</span>
+        <span class="hchip" data-route="asesor" onclick="SSTT_HANDOFF.chip(this)">WizSense vs WizMind diferencias</span>
+        <span class="hchip" data-route="soporte" onclick="SSTT_HANDOFF.chip(this)">Configurar LPR lectura patentes</span>
+        <span class="hchip" data-route="tool:poeBudget" onclick="SSTT_HANDOFF.chip(this)">¿Alcanza mi switch PoE?</span>
       </div>
     </div>
 
@@ -30251,7 +30267,7 @@ async function sendAIMessage(fromVoice) {
       body: JSON.stringify({
         tool:'chat_tecnico',
         messages: aiChatHistory.slice(-12),
-        context: { kb_matches: _getKBMatches(aiChatHistory) + ((window.SSTT_PAPACITO && SSTT_PAPACITO.guide()) || '') } // s116: modo papacito (best-effort; prompt chat_tecnico vive en el Worker)
+        context: { kb_matches: _getKBMatches(aiChatHistory) + ((window.SSTT_PAPACITO && SSTT_PAPACITO.guide()) || '') + ((window.SSTT_HANDOFF && SSTT_HANDOFF.hint()) || '') } // s116: modo papacito (best-effort; prompt chat_tecnico vive en el Worker)
       }),
     });
     const data    = await resp.json();
@@ -32350,7 +32366,7 @@ function pmParseSpecsFlat(p) {
   if (/wizmind/i.test(n)) iaFeatures.push('WizMind AI');
   if (/wizsense/i.test(n) || /-AS\b|-IL\b|-PV\b/i.test(c)) iaFeatures.push('WizSense');
   if (/tioc|disuasi[oó]n|deterrent/i.test(n) || /-PV\b/i.test(c)) iaFeatures.push('TiOC');
-  if (/full.?color|colorvu|wizcolor/i.test(n) || /LED-\d/i.test(c)) iaFeatures.push('Full Color');
+  if (/full.?color|wizcolor/i.test(n) || /LED-\d/i.test(c)) iaFeatures.push('Full Color');
   if (/acupick/i.test(n)) iaFeatures.push('AcuPick');
   s.ia = iaFeatures.length > 0 ? iaFeatures.join(' + ') : '—';
 
@@ -36706,7 +36722,7 @@ ${a.resumen_instalacion || ''}
       body: JSON.stringify({
         tool:'chat_tecnico',
         messages: aiChatHistory.slice(-12),
-        context: { kb_matches: _getKBMatches(aiChatHistory) + ((window.SSTT_PAPACITO && SSTT_PAPACITO.guide()) || '') } // s116: modo papacito (best-effort; prompt chat_tecnico vive en el Worker)
+        context: { kb_matches: _getKBMatches(aiChatHistory) + ((window.SSTT_PAPACITO && SSTT_PAPACITO.guide()) || '') + ((window.SSTT_HANDOFF && SSTT_HANDOFF.hint()) || '') } // s116: modo papacito (best-effort; prompt chat_tecnico vive en el Worker)
       }),
     }).then(r=>r.json()).then(data=>{
       const content = data.content?.[0]?.text || '';
@@ -38457,6 +38473,7 @@ window.cotIntClearLogo=function(){ SSTT_COT.clearLogo(); };
     {id:'pedidos', nom:'Pedidos y cotizaciones',    base:'Contrato y obligación legal tributaria',         plazo:'Documentos tributarios: '+PLAZOS.fiscal_anios+' años, bloqueados. Detalle de compras: '+PLAZOS.historial_meses+' meses (o más si lo autorizas)', match:/^sstt_(pedidos|ordenes.*|cotizaciones|cotiz_.*|pagos_.*|credito_.*|tickets_.*|track_.*)$/},
     {id:'facturacion', nom:'Facturación y e-RUT',   base:'Contrato y obligación legal tributaria',         plazo:'Mientras el e-RUT esté vigente (1 año)', match:/^sstt_(erut_.*|facturacion.*|cot_erut|cot_integrador)$/},
     {id:'despacho',nom:'Direcciones de despacho',   base:'Contrato',                                       plazo:'Hasta que las borres', match:/^sstt_direcciones.*$/},
+    {id:'avisos',  nom:'Avisos de stock que pediste',  base:'Tu solicitud (aviso único)',                     plazo:'Hasta que te avisemos (luego borramos tu contacto) o 1 año', match:/^sstt_restock_v1$/},
     {id:'exper',   nom:'Experiencia (favoritos, proyectos, carro)', base:'Tu consentimiento (historial)',  plazo:'Hasta que lo borres o revoques', match:/^sstt_(favs_.*|planner_.*|cart.*|abandoned_cart|margen_proyecto|marca_propia|puntos_canje|cupon.*|giftcards.*|mkt_interest|client_stats)$/}
   ];
   function inventario(){
@@ -38523,6 +38540,7 @@ window.cotIntClearLogo=function(){ SSTT_COT.clearLogo(); };
     function quitar(id){ inv.forEach(function(c){ if(c.id===id) c.keys.forEach(function(k){ if(k==='sstt_pedidos') return; localStorage.removeItem(k); rem++; }); }); }
     minimizar(false);
     if(opts.exper){ quitar('exper'); quitar('despacho'); }
+    quitar('avisos');
     if(opts.facturacion){ quitar('facturacion'); }
     // cotizaciones, seguimientos y similares (no son documentos tributarios)
     inv.forEach(function(c){ if(c.id==='pedidos') c.keys.forEach(function(k){ if(k!=='sstt_pedidos'){ localStorage.removeItem(k); rem++; } }); });
@@ -38776,6 +38794,202 @@ window.cotIntClearLogo=function(){ SSTT_COT.clearLogo(); };
   window.SSTT_STOCK={normalizar:normalizar,CFG:CFG,validar:validar,ajustar:ajustar,cerrar:cerrar,noticeHTML:noticeHTML,guard:guard,isDisk:isDisk,isRecorder:isRecorder,canales:canales,maxTB:maxTB,modal:modal};
 })();
 
+
+// ══ s223 · AVÍSAME CUANDO VUELVA A HABER STOCK ═══════════════════════════════════════════
+// El cliente elige el medio (correo, WhatsApp, notificación del navegador). Aviso ÚNICO; luego se borra su contacto.
+// Demo: los envíos son simulados. Producción: lo dispara el Worker (cron) al detectar reposición; no el navegador.
+(function(){
+  var KEY='sstt_restock_v1', VER='r1-2026-12', DIAS=365;   // 1 año por defecto
+  function esc(t){ return String(t==null?'':t).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function rd(){ try{ var o=JSON.parse(localStorage.getItem(KEY)||'null'); if(o&&typeof o==='object'){ if(!Array.isArray(o.subs)) o.subs=[]; if(!Array.isArray(o.inbox)) o.inbox=[]; return o; } }catch(e){} return {v:1,subs:[],inbox:[]}; }
+  function wr(o){ try{ localStorage.setItem(KEY,JSON.stringify(o)); }catch(e){} }
+  function toast(t,ms){ try{ showToast(t,ms); }catch(e){} }
+  function prod(c){ return (typeof PRODUCTS!=='undefined'?PRODUCTS:[]).find(function(p){return p.codigo===c;}); }
+  function isOut(p){
+    if(!p) return false;
+    if(p.stock==='sin_stock'||p.stock==='agotado') return true;
+    try{ if(window.SSTT_ADMIN&&SSTT_ADMIN.merchForcedStock&&SSTT_ADMIN.merchForcedStock(p.codigo)) return true; }catch(e){}
+    return false;
+  }
+  function fonoOK(t){ var d=String(t||'').replace(/\D/g,''); if(d.indexOf('56')===0&&d.length===11) d=d.slice(2); return /^9\d{8}$/.test(d)?'+56 9 '+d.slice(1,5)+' '+d.slice(5):null; }
+  function mailOK(t){ return /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(String(t||'').trim())?String(t).trim():null; }
+  function activa(c){ var now=Date.now(); return rd().subs.filter(function(x){ return x.codigo===c&&x.estado==='activa'&&now-x.ts<DIAS*86400000; })[0]||null; }
+  function cerrar(){ var m=document.getElementById('restockModal'); if(m) m.remove(); }
+
+  function abrir(codigo){
+    cerrar(); var p=prod(codigo); if(!p) return;
+    var u=(typeof USER!=='undefined'&&USER)||{}, ya=activa(codigo), c=ya?ya.canales:{};
+    var h='<div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:6px"><div style="font-weight:800;font-size:17px;color:#15171C;line-height:1.25">Avísame cuando vuelva a haber stock</div><button onclick="SSTT_RESTOCK.cerrar()" aria-label="Cerrar" style="margin-left:auto;background:none;border:none;font-size:20px;cursor:pointer;color:#5b5f68">✕</button></div>'
+      +'<div style="font-size:12.5px;color:#33363d;line-height:1.5;margin-bottom:12px"><b>'+esc(p.codigo)+'</b> · '+esc(p.nombre)+'<br>Elige cómo quieres que te avisemos. Puedes marcar más de uno.</div>'
+      +'<div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px">'
+      +'<div style="border:1px solid #e3e3df;border-radius:12px;padding:10px 12px;background:#fff"><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px"><input type="checkbox" id="rsMail" '+(c.email||!ya&&u.email?'checked':'')+'> Correo</label><input id="rsMailV" type="email" autocomplete="email" placeholder="tu@correo.cl" value="'+esc((ya&&ya.contacto&&ya.contacto.email)||u.email||'')+'" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid #d9d9d4;border-radius:8px;font-size:13px;font-family:inherit"></div>'
+      +'<div style="border:1px solid #e3e3df;border-radius:12px;padding:10px 12px;background:#fff"><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px"><input type="checkbox" id="rsWa" '+(c.wa?'checked':'')+'> WhatsApp</label><input id="rsWaV" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678" value="'+esc((ya&&ya.contacto&&ya.contacto.tel)||u.tel||'')+'" style="width:100%;margin-top:6px;padding:8px 10px;border:1px solid #d9d9d4;border-radius:8px;font-size:13px;font-family:inherit"></div>'
+      +'<div style="border:1px solid #e3e3df;border-radius:12px;padding:10px 12px;background:#fff"><label style="display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px"><input type="checkbox" id="rsPush" '+(c.push?'checked':'')+'> Notificación del navegador</label><div style="font-size:11.5px;color:#5b5f68;margin-top:4px">Te avisa aquí mismo, sin dejar datos. Tu navegador te pedirá permiso.</div></div></div>'
+      +'<div id="rsErr" role="alert" style="display:none;color:#B40C1D;font-size:12px;margin-bottom:8px"></div>'
+      +'<div style="font-size:11.5px;color:#5b5f68;line-height:1.5;margin-bottom:12px">Usaremos tu contacto <b>solo para avisarte de este producto, una vez</b>, y después lo borramos. No es publicidad ni te suscribe a nada. Si no hay reposición en 1 año, también lo borramos. Puedes cancelarlo cuando quieras en <a href="#" onclick="event.preventDefault();SSTT_RESTOCK.cerrar();SSTT_PRIV.abrir()" style="color:#D90F23;font-weight:700">Mis datos</a>. Avisar no reserva stock: puede agotarse de nuevo.</div>'
+      +'<div style="display:flex;gap:8px;flex-wrap:wrap"><button onclick="SSTT_RESTOCK.guardar(\''+esc(codigo)+'\')" style="background:#15171C;color:#fff;border:none;border-radius:10px;padding:10px 16px;font-weight:700;font-size:12.5px;cursor:pointer">'+(ya?'Actualizar aviso':'Avisarme')+'</button>'
+      +(ya?'<button onclick="SSTT_RESTOCK.cancelar(\''+esc(codigo)+'\')" style="background:#fff;border:1px solid #D90F23;color:#D90F23;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer">Cancelar aviso</button>':'')
+      +'<button onclick="SSTT_RESTOCK.cerrar()" style="background:#fff;border:1px solid #15171C;border-radius:10px;padding:10px 14px;font-weight:700;font-size:12.5px;cursor:pointer">Cerrar</button></div>'
+      +(isDemo()?'<div style="margin-top:10px"><a href="#" onclick="event.preventDefault();SSTT_RESTOCK.simular(\''+esc(codigo)+'\')" style="font-size:11px;color:#7a7e87;text-decoration:underline">Simular reposición (demo)</a></div>':'');
+    var m=document.createElement('div'); m.id='restockModal'; m.setAttribute('role','dialog'); m.setAttribute('aria-modal','true');
+    m.style.cssText='position:fixed;inset:0;z-index:99995;background:rgba(21,23,28,.62);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:16px;font-family:inherit';
+    m.innerHTML='<div style="background:#FBFBF9;border-radius:18px;max-width:480px;width:100%;max-height:92vh;overflow-y:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.4)">'+h+'</div>';
+    m.addEventListener('click',function(e){ if(e.target===m) cerrar(); });
+    document.body.appendChild(m);
+  }
+  function isDemo(){ try{ return location.protocol==='file:'||!/(^|\.)sstt\.cl$/.test(location.hostname); }catch(e){ return true; } }
+  function err(t){ var e=document.getElementById('rsErr'); if(e){ e.textContent=t; e.style.display='block'; } }
+
+  async function guardar(codigo){
+    var em=document.getElementById('rsMail').checked, wa=document.getElementById('rsWa').checked, pu=document.getElementById('rsPush').checked;
+    if(!em&&!wa&&!pu){ err('Elige al menos un medio para avisarte.'); return; }
+    var mail=em?mailOK(document.getElementById('rsMailV').value):null, fono=wa?fonoOK(document.getElementById('rsWaV').value):null;
+    if(em&&!mail){ err('Revisa tu correo.'); return; }
+    if(wa&&!fono){ err('Ingresa un celular chileno válido (ej. +56 9 1234 5678).'); return; }
+    if(pu){
+      var perm='denied'; try{ perm='Notification' in window? (Notification.permission==='granted'?'granted':await Notification.requestPermission()) : 'unsupported'; }catch(e){}
+      if(perm!=='granted'){ document.getElementById('rsPush').checked=false; if(!em&&!wa){ err(perm==='unsupported'?'Tu navegador no admite notificaciones.':'No diste permiso al navegador. Elige correo o WhatsApp.'); return; } pu=false; toast('Sin permiso de notificaciones: te avisaremos por los otros medios'); }
+    }
+    var o=rd(); o.subs=o.subs.filter(function(x){return !(x.codigo===codigo&&x.estado==='activa');});
+    o.subs.push({codigo:codigo,estado:'activa',ts:Date.now(),ver:VER,canales:{email:!!mail,wa:!!fono,push:pu},contacto:{email:mail||'',tel:fono||''}});
+    wr(o); cerrar(); toast('Listo: te avisaremos por '+[mail&&'correo',fono&&'WhatsApp',pu&&'el navegador'].filter(Boolean).join(', ')+' cuando vuelva a haber stock.',5000);
+    try{ document.querySelectorAll('[data-restock="'+codigo+'"]').forEach(function(b){ b.textContent='Aviso activo'; }); }catch(e){}
+  }
+  function cancelar(codigo){
+    var o=rd(); o.subs=o.subs.filter(function(x){return !(x.codigo===codigo&&x.estado==='activa');}); wr(o); cerrar(); toast('Aviso cancelado y contacto borrado.');
+  }
+  function mensaje(p,canal){
+    var pr=(typeof fmtP==='function')?fmtP(p):'';
+    return 'SSTT: ya hay stock de '+p.nombre+' ('+p.codigo+')'+(pr?' · '+pr:'')+'. Búscalo en sstt.cl. El stock puede agotarse de nuevo.';
+  }
+  // Dispara el aviso (simulado) y borra el contacto
+  function notificar(codigo){
+    var p=prod(codigo); if(!p) return 0;
+    var o=rd(), n=0;
+    o.subs.forEach(function(x){
+      if(x.codigo!==codigo||x.estado!=='activa') return;
+      var msg=mensaje(p), via=[];
+      if(x.canales.email) via.push('correo a '+x.contacto.email);
+      if(x.canales.wa) via.push('WhatsApp a '+x.contacto.tel);
+      if(x.canales.push){ via.push('notificación del navegador'); try{ if('Notification' in window&&Notification.permission==='granted') new Notification('SSTT · ya hay stock',{body:p.codigo+' · '+p.nombre}); }catch(e){} }
+      o.inbox.push({ts:Date.now(),codigo:codigo,msg:msg,via:via});
+      x.estado='avisada'; x.contacto={email:'',tel:''}; x.canales={email:false,wa:false,push:false}; x.avisada=Date.now();   // minimización: contacto borrado
+      n++;
+    });
+    o.inbox=o.inbox.slice(-20); wr(o);
+    if(n) toast('Aviso enviado (simulado): '+mensaje(p),7000);
+    return n;
+  }
+  function simular(codigo){ cerrar(); var n=notificar(codigo); if(!n) toast('Primero activa un aviso para este producto.'); }
+  // Revisión al abrir el sitio: avisos vencidos se borran; reposiciones detectadas se notifican
+  function revisar(){
+    try{
+      var o=rd(), now=Date.now(), cambio=false;
+      o.subs=o.subs.filter(function(x){ if(x.estado==='activa'&&now-x.ts>=DIAS*86400000){ cambio=true; return false; } return true; });
+      if(cambio) wr(o);
+      var cods={}; rd().subs.forEach(function(x){ if(x.estado==='activa') cods[x.codigo]=1; });
+      Object.keys(cods).forEach(function(c){ var p=prod(c); if(p&&!isOut(p)) notificar(c); });
+    }catch(e){ console.warn('[restock]',e); }
+  }
+  // ── Botones: tarjeta, ficha y cualquier addCart ───────────────
+  var orp=window.renderProductCard;
+  if(typeof orp==='function') window.renderProductCard=function(p){
+    var h=orp.apply(this,arguments);
+    try{ if(isOut(p)){
+      var b='<button class="pca-btn pca-btn-dark" data-restock="'+esc(p.codigo)+'" style="grid-column:1 / -1" onclick="event.stopPropagation();SSTT_RESTOCK.abrir(\''+esc(p.codigo)+'\')"><span>'+(activa(p.codigo)?'Aviso activo':'Avisarme cuando llegue')+'</span></button>';
+      h=h.replace(/<label class="qty-pick qty-pick-card"[\s\S]*?<\/label>\s*<button class="pca-btn pca-btn-red"[\s\S]*?<\/button>/,b);
+    } }catch(e){}
+    return h;
+  };
+  var oa=window.addCart;
+  window.addCart=addCart=function(p){ if(p&&isOut(p)){ abrir(p.codigo); return; } return oa.apply(this,arguments); };
+  var opm=window.openProdModal;
+  if(typeof opm==='function') window.openProdModal=openProdModal=function(id){
+    var r=opm.apply(this,arguments);
+    setTimeout(function(){ try{
+      var p=PRODUCTS.find(function(x){return x.id===id;}); if(!p||!isOut(p)) return;
+      var q=document.getElementById('pmQty'); if(q&&q.closest('label')) q.closest('label').style.display='none';
+      var b=document.querySelector('.pm-cta-row .pm-btn-primary'); if(b){ b.removeAttribute('onclick'); b.onclick=function(){ abrir(p.codigo); }; b.lastChild&&(b.lastChild.textContent=activa(p.codigo)?' Aviso activo · editar':' Avisarme cuando llegue'); }
+    }catch(e){} },120);
+    return r;
+  };
+  window.SSTT_RESTOCK={abrir:abrir,cerrar:cerrar,guardar:guardar,cancelar:cancelar,notificar:notificar,simular:simular,revisar:revisar,isOut:isOut,_dias:DIAS};
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){ setTimeout(revisar,3000); }); else setTimeout(revisar,3000);
+})();
+
+// ── s225: SSTT_HANDOFF — enruta preguntas del Soporte Técnico AI ────────────────
+// El modo Soporte solo diagnostica fallas; recomendar/comparar/dimensionar va al Asesor de Ventas o a
+// la calculadora del Mesón. Chips con ruta + red de seguridad: si Soporte rechaza una pregunta, ofrece
+// pasarla al Asesor con un botón (la pregunta viaja sola).
+window.SSTT_HANDOFF = (function(){
+  var REFUSE = /no recomiendo ni comparo|equipo comercial en\s+(<[^>]+>)?\s*sstt\.cl|mi funci[oó]n es diagnosticar/i;
+  function _asesor(texto){
+    // setTimeout 0: el clic de origen burbujea al listener "clic fuera cierra el panel"; abrimos DESPUÉS de que pase
+    setTimeout(function(){ _asesorGo(texto); }, 0);
+  }
+  function _asesorGo(texto){
+    try {
+      if (typeof aiPanelOpen!=='undefined' && !aiPanelOpen && typeof aiToggle==='function') aiToggle();
+      if (typeof aiPanelOpen!=='undefined' && !aiPanelOpen) return; // acceso denegado por plan/pausa (aiToggle ya avisó)
+      setTimeout(function(){
+        var inp=document.getElementById('aiInp'); if(!inp) return;
+        inp.value=texto; if (typeof aiSend==='function') aiSend();
+      }, 320);
+    } catch(e){ try{ showToast('No pude abrir el Asesor ahora. Intenta con el botón del asistente.'); }catch(_){} }
+  }
+  function _tool(id){
+    try {
+      if (typeof showSection==='function') showSection('fov', document.querySelector('[data-sec="fov"]'));
+      setTimeout(function(){
+        if (typeof window.toolsOpen==='function') window.toolsOpen(id);
+        var t=document.querySelector('.tools-content')||document.querySelector('.fov-tool-title');
+        if (t && t.scrollIntoView) t.scrollIntoView({behavior:'smooth',block:'start'});
+      }, 260);
+    } catch(e){}
+  }
+  function chip(el){
+    var r=el.getAttribute('data-route')||'soporte', txt=el.textContent.trim();
+    if (r==='asesor') return _asesor(txt);
+    if (r.indexOf('tool:')===0) return _tool(r.slice(5));
+    if (typeof sendAIQuick==='function') sendAIQuick(txt);
+  }
+  function _lastUserQ(){
+    try {
+      for (var i=aiChatHistory.length-1;i>=0;i--){
+        var m=aiChatHistory[i]; if(m.role!=='user') continue;
+        if (typeof m.content==='string') return m.content;
+        if (Array.isArray(m.content)) { for (var j=0;j<m.content.length;j++){ if(m.content[j].type==='text') return m.content[j].text; } }
+      }
+    } catch(e){}
+    return '';
+  }
+  // Wrapper de addAIMsg: agrega el botón de derivación cuando Soporte rechaza
+  var _orig = window.addAIMsg || (typeof addAIMsg==='function' ? addAIMsg : null);
+  if (_orig) {
+    window.addAIMsg = addAIMsg = function(role, content){
+      var r = _orig.apply(this, arguments);
+      try {
+        if (role==='ai' && typeof content==='string' && REFUSE.test(content)) {
+          var q=_lastUserQ();
+          var rows=document.querySelectorAll('#chatMsgs .msg-row.ai'); var last=rows[rows.length-1];
+          var box = last && last.querySelector('.msg-text');
+          if (box && q && !last.querySelector('.hand-btn')) {
+            var b=document.createElement('button');
+            b.type='button'; b.className='hand-btn';
+            b.textContent='Preguntarle al Asesor de Ventas';
+            b.setAttribute('data-q', q);
+            b.onclick=function(){ _asesor(this.getAttribute('data-q')); };
+            box.appendChild(b);
+          }
+        }
+      } catch(e){}
+      return r;
+    };
+  }
+  // Sugerencia best-effort al Worker: alcance técnico permitido (el prompt de chat_tecnico vive en el Worker)
+  var HINT = '\n[ALCANCE SOPORTE: puedes explicar y calcular conceptos técnicos generales (DORI, caída de tensión, PoE, códecs, configuración LPR) y responder la parte técnica de la consulta. Solo cuando pidan RECOMENDAR o COMPARAR modelos para un proyecto nuevo, indica que el Asesor de Ventas de SSTT puede ayudar desde el botón del asistente.]';
+  return { chip:chip, hint:function(){ return HINT; }, _refuse:REFUSE, _asesor:_asesor };
+})();
 // ── Cotización + fichas técnicas (descarga PDFs individuales y los concatena) ──
 
 // Función que construye el doc jsPDF de cotización y lo retorna (sin guardar)
@@ -44107,7 +44321,7 @@ function compatExtractSpecs(p) {
 
     // Tecnologías IA
     specs.wizsense = /WizSense|SMD|IVS/i.test(n);
-    specs.wizcolor = /WizColor|Full Color|Color 24|ColorVu/i.test(n);
+    specs.wizcolor = /WizColor|Full Color|Color 24/i.test(n);
     specs.tioc = /TiOC|Disuasión|Deterrent/i.test(n);
     specs.acupick = /AcuPick/i.test(n);
 
@@ -45243,7 +45457,7 @@ function waUpdateWaLink(userMsg, reply) {
 // self-check en DOMContentLoaded console.warn-ea si L2 y SSTT_VER se desincronizan.
 // (El comentario header de Color Lab pasó a marcador de origen "desde s135", ya no es versión.)
 // s127: A1 Fase B Tier2 — 33 grises legacy del ramp (#1a1a1a/var(--g1)/var(--g3)/#bbb/#e0e0e0) -> tokens (--black/--g1/--g3/--g4/--g5) SOLO en contextos CSS-renderables (style inline / .style.X). Canvas/Chart/SVG-attr excluidos (var() no resuelve). Cero corrimiento de color (swaps exactos).
-window.SSTT_VER = { ver:'s222', fecha:'Martes 8 de Diciembre del 2026' };
+window.SSTT_VER = { ver:'s227', fecha:'Miércoles 9 de Diciembre del 2026' };
 // s101: DOM update en DOMContentLoaded (verChip está al final del body)
 document.addEventListener('DOMContentLoaded', function() {
   var v = window.SSTT_VER;
@@ -63861,7 +64075,7 @@ if (document.readyState === 'loading') {
 
     // Detectar tecnologías más completas (incluyendo del código)
     s.wizsense = s.wizsense || /AS-IL|WizSense|SMD|IVS/i.test(n + ' ' + c);
-    s.wizcolor = s.wizcolor || /-IL\b|-IL[-\s]|Full Color|FullColor|ColorVu|Color 24|nightcolor/i.test(n + ' ' + c);
+    s.wizcolor = s.wizcolor || /-IL\b|-IL[-\s]|Full Color|FullColor|Color 24|nightcolor/i.test(n + ' ' + c);
     s.tioc = s.tioc || /-PV|TiOC|Disuasi[oó]n|Deterrent|Active/i.test(n + ' ' + c);
     s.acupick = s.acupick || /AcuPick/i.test(n + ' ' + c);
     s.wizmind = /WizMind|HDBW8|HDBW7|HDBW6|HDBW5|HFW5|HFW6/i.test(n + ' ' + c);
