@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SSTT Tienda · Generado: Miércoles 9 de Diciembre del 2026 · s228 -->
+<!-- SSTT Tienda · Generado: Miércoles 9 de Diciembre del 2026 · s232 -->
 <html lang="es">
 <head>
 <script>
@@ -45457,7 +45457,7 @@ function waUpdateWaLink(userMsg, reply) {
 // self-check en DOMContentLoaded console.warn-ea si L2 y SSTT_VER se desincronizan.
 // (El comentario header de Color Lab pasó a marcador de origen "desde s135", ya no es versión.)
 // s127: A1 Fase B Tier2 — 33 grises legacy del ramp (#1a1a1a/var(--g1)/var(--g3)/#bbb/#e0e0e0) -> tokens (--black/--g1/--g3/--g4/--g5) SOLO en contextos CSS-renderables (style inline / .style.X). Canvas/Chart/SVG-attr excluidos (var() no resuelve). Cero corrimiento de color (swaps exactos).
-window.SSTT_VER = { ver:'s228', fecha:'Miércoles 9 de Diciembre del 2026' };
+window.SSTT_VER = { ver:'s232', fecha:'Miércoles 9 de Diciembre del 2026' };
 // s101: DOM update en DOMContentLoaded (verChip está al final del body)
 document.addEventListener('DOMContentLoaded', function() {
   var v = window.SSTT_VER;
@@ -96956,6 +96956,7 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
     S.gyroSeen = true;
     S.target = qMul(qConj(S.gyroBase), q);
     kick();
+    try { if (window.SSTT_TILT) SSTT_TILT.feed(e); } catch (x) { }   // s231: la tarjeta entera sigue la inclinación
   }
   function enableGyro() {
     return new Promise(function (resolve) {
@@ -96980,6 +96981,7 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
   }
   function disableGyro() {
     window.removeEventListener('deviceorientation', onOrient);
+    try { if (window.SSTT_TILT) SSTT_TILT.stop(); } catch (x) { }
     S.gyro = false; S.gyroBase = null; S.gyroSeen = false;
     updateUI();
   }
@@ -97072,6 +97074,77 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
 
 </script>
 <script>
+/* s231 ══ SSTT_TILT · la tarjeta de cliente sigue la inclinación del teléfono (giroscopio) ═════
+   Usa el sensor de orientación que ya activa el botón "Reflejo con inclinación". Todo local, sin cámara.
+   Inclinar el equipo gira la tarjeta en 3D; mientras más lo inclinas, más se enciende el holograma
+   (brillo que corre, arcoíris, sombra profunda, tarjeta que se adelanta). Respeta "reducir movimiento". */
+(function () {
+  'use strict';
+  if (window.SSTT_TILT) return;
+  var CFG = { yaw: 38, pitch: 30, range: 28, persp: 700, smooth: 0.2 };   // range = grados de inclinación para el máximo
+  var S = { on: false, bx: null, by: null, tx: 0, ty: 0, hx: 0, hy: 0, raf: 0, last: 0, css: false };
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function cards() { return document.querySelectorAll('#fidCardWrap,#dbCardWrap,[data-gaze-card]'); }
+  function css() {
+    if (S.css) return; S.css = true;
+    var st = document.createElement('style');
+    st.textContent = '.gaze-on{animation:none!important;will-change:transform}' +
+      '.gz-fx{position:absolute;inset:0;pointer-events:none;z-index:7;border-radius:inherit;overflow:hidden;contain:strict}' +
+      '.gz-hl,.gz-rb{position:absolute;left:-50%;top:-50%;width:200%;height:200%;will-change:transform,opacity;backface-visibility:hidden}' +
+      '.gz-hl{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.6),rgba(255,255,255,0) 20%)}' +
+      '.gz-rb{background:conic-gradient(from 0deg at 50% 50%,rgba(255,0,128,0),rgba(255,0,128,.42),rgba(0,220,255,.42),rgba(255,230,0,.42),rgba(255,0,128,0))}';
+    document.head.appendChild(st);
+  }
+  function feed(e) {
+    if (window.__ssttGazeOn) return;                                      // si la cámara está activa, manda ella
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (e.beta == null && e.gamma == null) return;
+    var ang = (screen.orientation && screen.orientation.angle) || 0, g = e.gamma || 0, b = e.beta || 0, x, y;
+    if (ang === 90) { x = b; y = -g; } else if (ang === 270 || ang === -90) { x = -b; y = g; } else if (ang === 180) { x = -g; y = -b; } else { x = g; y = b; }
+    if (S.bx === null) { S.bx = x; S.by = y; }                            // la postura al activar es el "centro"
+    S.tx = clamp((x - S.bx) / CFG.range, -1, 1);
+    S.ty = clamp((y - S.by) / CFG.range, -1, 1);
+    if (!S.on) { S.on = true; css(); S.last = performance.now(); S.raf = requestAnimationFrame(render); }
+    S.last = performance.now();
+  }
+  function render() {
+    if (!S.on) return;
+    S.raf = requestAnimationFrame(render);
+    S.hx += (S.tx - S.hx) * CFG.smooth; S.hy += (S.ty - S.hy) * CFG.smooth;
+    var ry = S.hx * CFG.yaw, rx = -S.hy * CFG.pitch, mag = clamp(Math.sqrt(S.hx * S.hx + S.hy * S.hy), 0, 1);
+    var near = clamp((mag - 0.35) / 0.65, 0, 1);
+    var t = 'perspective(' + CFG.persp + 'px) translateZ(' + (near * 60).toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg)';
+    var gx = (50 + S.hx * 38).toFixed(1) + '%', gy = (50 + S.hy * 38).toFixed(1) + '%', gh = (S.hx * 160 + S.hy * 70).toFixed(0), gn = (0.25 + mag * 0.75).toFixed(3);
+    var els = cards();
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], st = e.style, r = e.getBoundingClientRect();
+      if (!(r.width > 0 && r.bottom > 0 && r.top < innerHeight)) continue;
+      e.classList.add('gaze-on'); st.transform = t;
+      var card = e.firstElementChild;
+      if (card) {
+        var fx = card.querySelector(':scope > .gz-fx');
+        if (!fx) { fx = document.createElement('div'); fx.className = 'gz-fx'; fx.setAttribute('aria-hidden', 'true'); fx.innerHTML = '<i class="gz-hl"></i><i class="gz-rb"></i>'; card.appendChild(fx); }
+        fx.firstChild.style.transform = 'translate3d(' + (S.hx * 19).toFixed(2) + '%,' + (S.hy * 19).toFixed(2) + '%,0)'; fx.firstChild.style.opacity = (0.45 + mag * 0.55).toFixed(3);
+        fx.lastChild.style.transform = 'rotate(' + (S.hx * 160 + S.hy * 70).toFixed(1) + 'deg)'; fx.lastChild.style.opacity = (near * 0.9).toFixed(3);
+      }
+    }
+    if (window.__ssttGazeOn) stop();
+  }
+  function stop() {
+    S.on = false; S.bx = S.by = null; S.tx = S.ty = S.hx = S.hy = 0; cancelAnimationFrame(S.raf);
+    if (window.__ssttGazeOn) return;                                       // la cámara administra su propio estado
+    var els = document.querySelectorAll('.gaze-on');
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i]; e.classList.remove('gaze-on'); e.style.transform = '';
+      
+      var f = e.querySelectorAll('.gz-fx'); for (var k = 0; k < f.length; k++) f[k].remove();
+    }
+  }
+  function recenter() { S.bx = S.by = null; }
+  window.SSTT_TILT = { feed: feed, stop: stop, recenter: recenter, state: function () { return { on: S.on, hx: S.hx, hy: S.hy }; }, cfg: CFG };
+})();
+</script>
+<script>
 /* s228 ══ SSTT_GAZE · la tarjeta de cliente sigue tu cabeza (cámara selfie) ═════════════════
    La cámara frontal detecta dónde está tu cara y la tarjeta cambia de perspectiva, como si fuera un
    objeto físico: mueves la cabeza y la miras desde otro ángulo, sin gafas. El reflejo del logo SSTT
@@ -97091,9 +97164,9 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
   var CFG = {
     W: 160, H: 120,            // cuadro de análisis
     stepMs: 66,                // ~15 detecciones por segundo; el movimiento se interpola a 60 fps
-    yaw: 17, pitch: 12,        // grados máximos de giro de la tarjeta
-    rangeX: 0.16, rangeY: 0.13,// cuánto mover la cabeza (fracción del cuadro) para llegar al máximo
-    persp: 900,
+    yaw: 34, pitch: 24,        // grados máximos de giro de la tarjeta
+    rangeX: 0.13, rangeY: 0.11,// cuánto mover la cabeza (fracción del cuadro) para llegar al máximo
+    persp: 750,
     lostMs: 1500,              // sin cara: la tarjeta vuelve al centro
     offscreenMs: 5000          // sin tarjeta visible: apaga la cámara
   };
@@ -97257,16 +97330,32 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
     S.raf = requestAnimationFrame(render);
     var now = performance.now();
     if (S.base && now - S.lastSeen > CFG.lostMs) { S.tx *= 0.9; S.ty *= 0.9; S.ts += (1 - S.ts) * 0.1; }
-    S.hx += (S.tx - S.hx) * 0.22; S.hy += (S.ty - S.hy) * 0.22; S.hs += (S.ts - S.hs) * 0.15;
-    var ry = -S.hx * CFG.yaw, rx = S.hy * CFG.pitch, sc = 1 + clamp(S.hs - 1, -0.25, 0.25) * 0.14;
-    var t = 'perspective(' + CFG.persp + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+    S.hx += (S.tx - S.hx) * 0.14; S.hy += (S.ty - S.hy) * 0.14; S.hs += (S.ts - S.hs) * 0.08;
+    var ry = -S.hx * CFG.yaw, rx = S.hy * CFG.pitch, sc = 1 + clamp(S.hs - 1, -0.25, 0.25) * 0.2;
+    var near = clamp((S.hs - 1.04) / 0.30, 0, 1);                       // 0 = a distancia normal, 1 = muy cerca de la cámara
+    var t = 'perspective(' + CFG.persp + 'px) translateZ(' + (near * 70).toFixed(1) + 'px) rotateX(' + rx.toFixed(2) + 'deg) rotateY(' + ry.toFixed(2) + 'deg) scale(' + sc.toFixed(3) + ')';
+    var gx = (50 - S.hx * 38).toFixed(1) + '%', gy = (50 - S.hy * 38).toFixed(1) + '%', gh = (S.hx * 140 + S.hy * 60).toFixed(0), gn = near.toFixed(3);
     var els = cards();
-    for (var i = 0; i < els.length; i++) { els[i].classList.add('gaze-on'); els[i].style.transform = t; }
-    try { if (window.SSTTFoil && SSTTFoil.setTilt) SSTTFoil.setTilt(rx, ry); } catch (e) { }
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i], st = e.style;
+      e.classList.add('gaze-on'); st.transform = t;
+      var card = e.firstElementChild;
+      if (card) {
+        var fx = card.querySelector(':scope > .gz-fx');
+        if (!fx) { fx = document.createElement('div'); fx.className = 'gz-fx'; fx.setAttribute('aria-hidden', 'true'); fx.innerHTML = '<i class="gz-hl"></i><i class="gz-rb"></i>'; card.appendChild(fx); }
+        fx.firstChild.style.transform = 'translate3d(' + (-S.hx * 19).toFixed(2) + '%,' + (-S.hy * 19).toFixed(2) + '%,0)'; fx.firstChild.style.opacity = (0.4 + near * 0.6).toFixed(3);
+        fx.lastChild.style.transform = 'rotate(' + (S.hx * 160 + S.hy * 70).toFixed(1) + 'deg)'; fx.lastChild.style.opacity = (near * 0.9).toFixed(3);
+      }
+    }
+    try { if (window.SSTTFoil && SSTTFoil.setTilt) { var k = 1 + near * 0.7; SSTTFoil.setTilt(rx * k, ry * k); } } catch (e) { }
   }
   function clearCards() {
     var els = document.querySelectorAll('.gaze-on');
-    for (var i = 0; i < els.length; i++) { els[i].classList.remove('gaze-on'); els[i].style.transform = ''; }
+    for (var i = 0; i < els.length; i++) {
+      var e = els[i]; e.classList.remove('gaze-on'); e.style.transform = '';
+      
+      var f = e.querySelectorAll('.gz-fx'); for (var k = 0; k < f.length; k++) f[k].remove();
+    }
   }
 
   function enable() {
@@ -97323,6 +97412,10 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
     if (S.injected) return; S.injected = true;
     var st = document.createElement('style');
     st.textContent = '.gaze-on{animation:none!important;will-change:transform}' +
+      '.gz-fx{position:absolute;inset:0;pointer-events:none;z-index:7;border-radius:inherit;overflow:hidden;contain:strict}' +
+      '.gz-hl,.gz-rb{position:absolute;left:-50%;top:-50%;width:200%;height:200%;will-change:transform,opacity;backface-visibility:hidden}' +
+      '.gz-hl{background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.6),rgba(255,255,255,0) 20%)}' +
+      '.gz-rb{background:conic-gradient(from 0deg at 50% 50%,rgba(255,0,128,0),rgba(255,0,128,.42),rgba(0,220,255,.42),rgba(255,230,0,.42),rgba(255,0,128,0))}' +
       '.sstt-gaze-note{display:block;flex-basis:100%;font-size:11.5px;line-height:1.4;color:var(--g3,#777);min-height:1em}' +
       '.sstt-foil-ctl [data-gaze-act="center"]{display:none}.sstt-foil-ctl[data-gaze-on] [data-gaze-act="center"]{display:inline-block}';
     document.head.appendChild(st);
