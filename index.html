@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- SSTT Tienda · Generado: Miércoles 9 de Diciembre del 2026 · s232 -->
+<!-- SSTT Tienda · Generado: Miércoles 9 de Diciembre del 2026 · s233 -->
 <html lang="es">
 <head>
 <script>
@@ -106,7 +106,7 @@ gtag('consent','default',{'ad_storage':'denied','ad_user_data':'denied','ad_pers
 
 /* ── RESET ──────────────────────────────────────────────────── */
 *,*::before,*::after { margin:0; padding:0; box-sizing:border-box }
-html, html body { scroll-behavior:smooth; -webkit-text-size-adjust:100%; background:#ffffff !important; }
+html, html body { scroll-behavior:auto; -webkit-text-size-adjust:100%; background:#ffffff !important; }
 body {
   font-family: var(--font);
   font-size: 14px;
@@ -40475,7 +40475,7 @@ document.addEventListener('click', e => {
   var fired = false;
 
   function getDestY() {
-    var nav = document.querySelector('nav') || document.querySelector('.main-wrap');
+    var nav = document.querySelector('.main-wrap') || document.querySelector('nav');   // s233: antes tomaba el <nav> sticky (siempre ~scrollY) y empujaba el scroll en cada giro de rueda
     if (!nav) return hero.getBoundingClientRect().bottom + window.scrollY;
     var hh = (document.querySelector('header') || {offsetHeight:0}).offsetHeight;
     var mh = (document.querySelector('.module-nav') || {offsetHeight:0}).offsetHeight;
@@ -40501,12 +40501,13 @@ document.addEventListener('click', e => {
 
   function inHero() {
     // Estamos en el hero si aún no pasamos su borde inferior
-    return window.scrollY < (hero.offsetTop + hero.offsetHeight - 10);
+    return window.scrollY < 24;     // s233: el snap solo vale desde el tope de la página, no en toda la altura del hero
   }
 
   // Wheel: primer evento con deltaY positivo → snap inmediato, ignorar el resto
   window.addEventListener('wheel', function(e) {
     if (fired || e.deltaY <= 0 || !inHero()) return;
+    if (getDestY() < window.scrollY + 80) return;     // nada que bajar: deja el scroll nativo
     doSnap();
   }, { passive: true });
 
@@ -40518,7 +40519,7 @@ document.addEventListener('click', e => {
   window.addEventListener('touchend', function(e) {
     if (fired || !inHero()) return;
     var dy = ty0 - e.changedTouches[0].clientY;
-    if (dy > 40) doSnap();
+    if (dy > 40 && getDestY() > window.scrollY + 80) doSnap();
   }, { passive: true });
 })();
 
@@ -45457,7 +45458,7 @@ function waUpdateWaLink(userMsg, reply) {
 // self-check en DOMContentLoaded console.warn-ea si L2 y SSTT_VER se desincronizan.
 // (El comentario header de Color Lab pasó a marcador de origen "desde s135", ya no es versión.)
 // s127: A1 Fase B Tier2 — 33 grises legacy del ramp (#1a1a1a/var(--g1)/var(--g3)/#bbb/#e0e0e0) -> tokens (--black/--g1/--g3/--g4/--g5) SOLO en contextos CSS-renderables (style inline / .style.X). Canvas/Chart/SVG-attr excluidos (var() no resuelve). Cero corrimiento de color (swaps exactos).
-window.SSTT_VER = { ver:'s232', fecha:'Miércoles 9 de Diciembre del 2026' };
+window.SSTT_VER = { ver:'s233', fecha:'Miércoles 9 de Diciembre del 2026' };
 // s101: DOM update en DOMContentLoaded (verChip está al final del body)
 document.addEventListener('DOMContentLoaded', function() {
   var v = window.SSTT_VER;
@@ -94144,7 +94145,7 @@ window.toolOut=(function(){
   document.addEventListener('pointermove',function(e){ if(e.pointerType==='touch') return; mx=e.clientX; my=e.clientY; schedule(); },{passive:true});
   document.addEventListener('pointerdown',function(e){ if(e.pointerType==='touch') resetAll(); },{passive:true});
   window.addEventListener('blur',resetAll);
-  window.addEventListener('scroll',schedule,{passive:true});
+  var sT=0; window.addEventListener('scroll',function(){ if(mx<-9000) return; clearTimeout(sT); sT=setTimeout(schedule,140); },{passive:true});   // s233: solo al terminar el scroll
 })();
 </script>
 <!-- s96: chip de versión chiquitito (desktop + móvil). Hijo directo del body
