@@ -97104,7 +97104,9 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
   /* ── Visor ampliado: clic en la foto principal → grande, zoom (rueda / pellizco / doble clic), arrastre, flechas ── */
   var LB = null;
   function bigs(u) {      // intenta la versión grande de Dahua (sin _thumb); si no existe, cae a la miniatura
-    var a = [u.replace('_crop_thumb.', '_crop.'), u.replace('_thumb.', '.'), u], o = [];
+    var m = /^(https:\/\/camaras-de-seguridad-dahua\.sstt\.cl)\/thumb\/thumb_(.+)\.webp(?:\?.*)?$/.exec(u);
+    var a = m ? [m[1] + '/img/' + m[2] + '.webp', u]      // original 1500 px en el servidor SSTT
+              : [u.replace('_crop_thumb.', '_crop.'), u.replace('_thumb.', '.'), u], o = [];
     a.forEach(function (x) { if (o.indexOf(x) < 0) o.push(x); }); return o;
   }
   function lbCss() {
@@ -97153,7 +97155,7 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
   function wireMain(main, strip) {
     if (main._lb) return; main._lb = 1; main.classList.add('sg-main'); lbCss();
     main.addEventListener('click', function () {
-      var imgs = Array.prototype.map.call(strip.querySelectorAll('img'), function (x) { return x.getAttribute('src'); });
+      var imgs = !strip ? [main.getAttribute('src')] : Array.prototype.map.call(strip.querySelectorAll('img'), function (x) { return x.getAttribute('src'); });
       var cur = main.getAttribute('src'), i = Math.max(0, imgs.indexOf(cur)); openLB(imgs, i);
     });
   }
@@ -97228,7 +97230,8 @@ try{ console.log('%cSSTT COLOR LAB s135','background:#D90F23;color:#fff;font-wei
     try {
       var p = (typeof PRODUCTS !== 'undefined' ? PRODUCTS : []).find(function (x) { return x.id === id; });
       if (!p) return;
-      var list = urls(p.codigo); if (!list.length) return;
+      var list = urls(p.codigo);
+      if (!list.length) { var m0 = document.getElementById('pmImgMain'); var s0 = m0 && m0.getAttribute('src'); if (m0 && s0 && !/^data:/.test(s0)) wireMain(m0, null); return; }   // sin galería: igual se puede ampliar la foto principal
       var main = document.getElementById('pmImgMain'); if (!main || main.parentNode.querySelector('.sg-strip')) return;
       css();
       var orig = main.getAttribute('src'), strip = document.createElement('div'); strip.className = 'sg-strip';
